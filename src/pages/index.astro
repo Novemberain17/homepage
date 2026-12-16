@@ -1,8 +1,10 @@
 ---
 import '../site.css';
-const parts = [['work','作品集','Selected Works'],['about','关于我','About Me'],['books','书架','Bookshelf'],['posts','文章','Writing']];
+const parts = [['work','作品集','Selected Works'],['about','关于我','About Me'],['books','书架','Books & Records'],['posts','文章','Writing']];
 const items=Object.entries(import.meta.glob('../entries/*.md',{eager:true})).map(([path,m]:[string,any])=>({id:'entry-'+path.split('/').pop().slice(0,-3),...m.frontmatter,Content:m.Content})).sort((a,b)=>a.id.localeCompare(b.id));
 const byGroup=Object.fromEntries(parts.map(([id])=>[id,items.filter(x=>x.group===id)]));
+const shelfBooks=(byGroup.books||[]).filter(x=>x.kind!=='album');
+const shelfAlbums=(byGroup.books||[]).filter(x=>x.kind==='album');
 const pad=(n:number)=>String(n).padStart(2,'0');
 const name='Eason';
 ---
@@ -53,27 +55,55 @@ const name='Eason';
 </section>
 {parts.map(([id,zh,en])=>{
 const list=byGroup[id]||[];
+const meta=id==='about'
+  ?'EA–001 · 唱片内页'
+  :id==='books'
+    ?`EA–001 · ${shelfBooks.length} 本书 / ${shelfAlbums.length} 张专辑`
+    :`EA–001 · 共 ${list.length} 项`;
 return <section class="view content" id={id} hidden>
-<div class="over"><a href="#home">唱片首页</a><span class="meta">{id==='about'?'EA–001 · 唱片内页':`EA–001 · 共 ${list.length} 项`}</span></div>
+<div class="over"><a href="#home">唱片首页</a><span class="meta">{meta}</span></div>
 <h1>{en}<small>{zh}</small></h1>
-<div class:list={['list',id]}>
+{id==='books'?<div class="shelves">
+{[
+  {kind:'book',en:'Books',zh:'看过的书',items:shelfBooks},
+  {kind:'album',en:'Albums',zh:'喜欢的专辑',items:shelfAlbums}
+].filter(shelf=>shelf.items.length>0).map(shelf=><div class="shelf-group">
+<div class="shelf-head"><h2>{shelf.en}<small>{shelf.zh}</small></h2><span>{pad(shelf.items.length)} ITEMS</span></div>
+<div class:list={['shelf-grid',shelf.kind==='album'?'is-albums':'is-books']}>
+{shelf.items.map(({id:key,title,note,cover},idx)=><a class:list={['shelf-card',shelf.kind==='album'?'is-album':'is-book']} href={'#'+key}>
+<div class="cover-frame">
+{cover
+  ?<img src={cover} alt={`${title} 封面`} loading="lazy"/>
+  :<div class="cover-fallback" aria-hidden="true"><span>{title}</span><small>{note}</small></div>
+}
+</div>
+<div class="shelf-caption">
+<div class="entry-head"><em class="num">{pad(idx+1)}</em><strong>{title}</strong></div>
+<span>{note}</span>
+</div>
+</a>)}
+</div>
+</div>)}
+</div>:<div class:list={['list',id]}>
 {list.map(({id:key,title,note,art,Content},idx)=>id==='about'?<article><h2>{title}</h2><Content/></article>:<a class="entry" href={'#'+key}>
 {art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
 {art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
 <div class="entry-head"><em class="num">{pad(idx+1)}</em><strong>{title}</strong></div><span>{note}</span></a>)}
-</div>
+</div>}
 </section>;
 })}
-{items.filter(x=>x.group!=='about').map(({id,title,note,group,art,Content})=>{
-const siblings=byGroup[group]||[];
+{items.filter(x=>x.group!=='about').map(({id,title,note,group,kind,art,cover,Content})=>{
+const siblings=group==='books'?(kind==='album'?shelfAlbums:shelfBooks):(byGroup[group]||[]);
 const idx=siblings.findIndex(x=>x.id===id);
 const prev=idx>0?siblings[idx-1]:null;
 const next=idx<siblings.length-1?siblings[idx+1]:null;
+const badge=group==='books'?(kind==='album'?'ALBUM':'BOOK'):'TRACK';
 return <section class="view content" id={id} data-group={group} data-prev={prev?.id||''} data-next={next?.id||''} hidden>
-<div class="over"><a href={'#'+group}>返回{parts.find(x=>x[0]===group)?.[1]}</a><span class="meta">TRACK {pad(idx+1)} / {pad(siblings.length)}</span></div>
+<div class="over"><a href={'#'+group}>返回{parts.find(x=>x[0]===group)?.[1]}</a><span class="meta">{badge} {pad(idx+1)} / {pad(siblings.length)}</span></div>
 <article><h1>{title}</h1><div class="byline">{note}</div>
 {art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
 {art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
+{cover&&!art&&<div class:list={['detail-cover',kind==='album'?'is-album':'is-book']}><img src={cover} alt={`${title} 封面`}/></div>}
 <Content/></article>
 {(prev||next)&&<div class="pager" role="navigation" aria-label="同栏目上下篇">
 {prev?<a class="prev" href={'#'+prev.id}><small>← 上一篇</small><strong>{prev.title}</strong></a>:<span></span>}
