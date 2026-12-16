@@ -1,0 +1,124 @@
+---
+import '../site.css';
+const parts = [['work','作品集','Selected Works'],['about','关于我','About Me'],['books','书架','Bookshelf'],['posts','文章','Writing']];
+const items=Object.entries(import.meta.glob('../entries/*.md',{eager:true})).map(([path,m]:[string,any])=>({id:'entry-'+path.split('/').pop().slice(0,-3),...m.frontmatter,Content:m.Content})).sort((a,b)=>a.id.localeCompare(b.id));
+const name='Eason';
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>{name} — Personal Archive</title>
+<meta name="description" content="一张可以翻面的个人唱片，收藏作品、关于我、书架和文章。"/>
+<link rel="icon" href="./disc.svg"/>
+</head>
+<body>
+<header>
+<a class="brand" href="#home" aria-label="Eason 主页"><svg viewBox="0 0 44 36" aria-hidden="true">{Array.from({length:6},(_,i)=><ellipse cx={12+i*4} cy="18" rx="9" ry="16" transform={`rotate(23 ${12+i*4} 18)`} />)}</svg>{name}</a>
+<nav aria-label="主导航">{parts.map(([id,zh])=><a href={'#'+id}>{zh}</a>)}</nav>
+<button id="audio" aria-pressed="false" aria-label="播放海浪声"><span class="wave">{[6,13,20,9,16,8,4].map((height,i)=><i style={`height:${height}px;animation-delay:-${i*.33}s`}></i>)}</span><span id="status">声音关</span></button>
+</header>
+<main>
+<section id="home" class="view" aria-label="唱片首页">
+<div class="assembly">
+<div class="lp" aria-hidden="true">
+<div class="grain"></div>
+<div class="label">
+<svg viewBox="0 0 200 200">
+<defs><path id="ring" d="M 100,100 m -84,0 a 84,84 0 1,1 168,0 a 84,84 0 1,1 -168,0"/></defs>
+<text><textPath href="#ring" textLength="524" lengthAdjust="spacing">EASON ✧ PERSONAL ARCHIVE ✧ EASON ✧ PERSONAL ARCHIVE ✧ </textPath></text>
+</svg>
+<b>33 ⅓</b>
+</div>
+</div>
+<div class="jacket">
+<button class="front face" aria-label="翻转封面，查看目录">
+<img src="./surf.webp" alt="黑白人像与青绿色海浪拼贴" fetchpriority="high" width="1254" height="1254"/>
+<span>Eason’s Archive</span></button>
+<div class="back face" inert>
+<div class="small">EASON’S ARCHIVE</div>
+<div class="tracks">{parts.map(([id,zh,en])=><a href={'#'+id}>{en}<span>{zh}</span></a>)}</div>
+<div class="backmeta"><span>Personal Archive<br/>Stereo • 33 ⅓ RPM</span><div class="barcode"></div></div>
+</div></div>
+<div class="shade"></div>
+</div>
+<button id="flip" aria-pressed="false"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M 8 8 V3 H20 V8 M8 15 V21 H20 V15 M14 16 Q-5 14 5 9 M23 9 Q32 13 17 16 M11 13 L14 16 L10 18"/></svg><span>翻转唱片</span></button>
+<footer><div><strong>Personal Archive</strong><small id="side">SIDE A &nbsp; / &nbsp; 封面</small></div><div class="catalog"><div class="barcode"></div><small>EA–001 &nbsp; STEREO</small></div></footer>
+</section>
+{parts.map(([id,zh,en])=><section class="view content" id={id} hidden>
+<div class="over"><a href="#home">唱片首页</a><span>示例内容</span></div>
+<h1>{en}<small>{zh}</small></h1>
+<div class:list={['list',id]}>
+{items.filter(x=>x.group===id).map(({id:key,title,note,art,Content})=>id==='about'?<article><h2>{title}</h2><Content/></article>:<a class="entry" href={'#'+key}>
+{art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
+{art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
+<strong>{title}</strong><span>{note}</span></a>)}
+</div>
+</section>)}
+{items.filter(x=>x.group!=='about').map(({id,title,note,group,art,Content})=><section class="view content" id={id} data-group={group} hidden>
+<div class="over"><a href={'#'+group}>返回{parts.find(x=>x[0]===group)?.[1]}</a><span>示例内容</span></div>
+<article><h1>{title}</h1><div class="byline">{note}</div>
+{art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
+{art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
+<Content/></article>
+</section>)}
+</main>
+<script is:inline>
+const q=s=>document.querySelector(s), home=q('#home'), flip=q('#flip');
+function turn(b){
+  home.classList.toggle('turned',b);
+  q('.front').inert=b;
+  q('.back').inert=!b;
+  q('#side').textContent=b?'SIDE B   /   目录':'SIDE A   /   封面';
+  flip.querySelector('span').textContent=b?'回到封面':'翻转唱片';
+  flip.setAttribute('aria-pressed',String(b));
+}
+flip.onclick=()=>turn(!home.classList.contains('turned'));
+q('.front').onclick=()=>turn(true);
+function route(){
+ const target=document.getElementById(location.hash.slice(1));
+ const page=target?.classList.contains('view')?target:home;
+ document.querySelectorAll('.view').forEach(el=>el.hidden=page!==el);
+ document.querySelectorAll('nav a').forEach(link=>link.hash==='#'+(page.dataset.group||page.id)?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'));
+ document.title=page===home?'Eason — Personal Archive':page.querySelector('h1').innerText+' · Eason';
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+q('.brand').onclick=()=>turn(false);
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+ if(!home.hidden)turn(false);
+ else location.hash=document.querySelector('.view:not([hidden])').dataset.group||'home';
+ }
+});
+route();
+let ctx;
+const audio=q('#audio');
+audio.onclick=async()=>{
+ try{
+ if(ctx){await ctx.close();ctx=null;}
+ else{
+ ctx=new AudioContext();
+ await ctx.resume();
+ const n=ctx.sampleRate*9, buffer=ctx.createBuffer(2,n,ctx.sampleRate);
+ for(let c=0;c<2;c++){
+  const data=buffer.getChannelData(c);
+  for(let i=0;i<n;i++)data[i]=Math.random()*2-1;
+ }
+ const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+ const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=760;
+ const swell=ctx.createOscillator(),amp=ctx.createGain(),depth=ctx.createGain();
+ swell.frequency.value=.113;depth.gain.value=.075;amp.gain.value=.118;
+ swell.connect(depth).connect(amp.gain);
+ const breeze=ctx.createGain();breeze.gain.value=510;
+ swell.connect(breeze).connect(low.frequency);
+ source.connect(low).connect(amp).connect(ctx.destination);swell.start();source.start();
+ }
+ document.body.classList.toggle('playing',!!ctx);
+ audio.setAttribute('aria-pressed',String(!!ctx));audio.setAttribute('aria-label',ctx?'关闭海浪声':'播放海浪声');
+ q('#status').textContent=ctx?'声音开':'声音关';
+ }catch{q('#status').textContent='声音不可用';}
+};
+</script>
+</body>
+</html>
