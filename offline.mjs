@@ -1,8 +1,28 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-let page=readFileSync('dist/index.html','utf8');
-for(const filename of ['surf.webp','grain.svg','disc.svg']){
- const mime=filename.endsWith('svg')?'svg+xml':'webp';
- page=page.replaceAll('./'+filename,'data:image/'+mime+';base64,'+readFileSync('dist/'+filename).toString('base64'));
+
+const MIME = {
+  svg: 'image/svg+xml',
+  webp: 'image/webp',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  avif: 'image/avif',
+};
+
+let page = readFileSync('dist/index.html', 'utf8');
+const assets = new Set();
+for (const match of page.matchAll(/(?:src="|href="|url\()["']?\.\/([^"')]+)/g)) {
+  assets.add(match[1]);
 }
-if(page.match(/(?:src="|href="|url\()["']?\.\//)) throw Error('Missing asset');
-writeFileSync(process.argv[2]||'offline.html',page);
+
+for (const asset of assets) {
+  const ext = asset.split('.').pop()?.toLowerCase() || '';
+  const mime = MIME[ext];
+  if (!mime) throw Error(`Unsupported asset type: ${asset}`);
+  const data = readFileSync(`dist/${asset}`).toString('base64');
+  page = page.replaceAll(`./${asset}`, `data:${mime};base64,${data}`);
+}
+
+if (page.match(/(?:src="|href="|url\()["']?\.\//)) throw Error('Missing asset');
+writeFileSync(process.argv[2] || 'offline.html', page);
