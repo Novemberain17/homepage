@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ecebe5"/>
+      <stop offset="100%" stop-color="#d7d7cf"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d514f"/>
+      <stop offset="100%" stop-color="#102b2b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg)"/>
+  <rect x="26" y="26" width="348" height="548" fill="none" stroke="#152b2b" stroke-opacity=".22" stroke-width="1.5"/>
+  <rect x="46" y="138" width="308" height="236" fill="url(#teal)"/>
+  <ellipse cx="200" cy="256" rx="116" ry="62" fill="none" stroke="#ecebe5" stroke-width="2" stroke-opacity=".85"/>
+  <circle cx="200" cy="256" r="42" fill="#ecebe5" fill-opacity=".14" stroke="#ecebe5" stroke-width="2"/>
+  <circle cx="200" cy="256" r="16" fill="#ecebe5"/>
+  <line x1="84" y1="256" x2="316" y2="256" stroke="#ecebe5" stroke-opacity=".28" stroke-width="1"/>
+  <line x1="200" y1="176" x2="200" y2="336" stroke="#ecebe5" stroke-opacity=".28" stroke-width="1"/>
+  <text x="46" y="72" fill="#152b2b" font-family="Times New Roman, serif" font-style="italic" font-size="17" letter-spacing="2.5">JOHN BERGER</text>
+  <text x="46" y="106" fill="#152b2b" font-family="Times New Roman, serif" font-size="28" letter-spacing="-0.5">Ways of Seeing</text>
+  <text x="46" y="446" fill="#152b2b" font-family="Songti SC, serif" font-size="40" font-weight="600" letter-spacing="4">观看之道</text>
+  <text x="46" y="486" fill="#152b2b" fill-opacity=".72" font-family="PingFang SC, sans-serif" font-size="16" letter-spacing="2">约翰·伯格</text>
+  <text x="46" y="544" fill="#152b2b" fill-opacity=".55" font-family="Courier New, monospace" font-size="12" letter-spacing="2">ARCHIVE BOOK / 01</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#174d48"/>
+      <stop offset="55%" stop-color="#0f3432"/>
+      <stop offset="100%" stop-color="#081c1c"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="56%" cy="54%" r="48%">
+      <stop offset="0%" stop-color="#8ec7bc" stop-opacity=".38"/>
+      <stop offset="100%" stop-color="#0f3432" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="500" height="500" fill="url(#g1)"/>
+  <rect width="500" height="500" fill="url(#halo)"/>
+  <g fill="none" stroke="#e5e8e1" stroke-opacity=".22">
+    <circle cx="280" cy="272" r="168" stroke-width="1.2"/>
+    <circle cx="280" cy="272" r="126" stroke-width="1"/>
+    <circle cx="280" cy="272" r="84" stroke-width="1"/>
+  </g>
+  <path d="M0 368 Q130 318 250 356 T500 342 L500 500 L0 500 Z" fill="#091a1a" fill-opacity=".68"/>
+  <path d="M0 388 Q150 344 290 378 T500 366" fill="none" stroke="#c8dad2" stroke-opacity=".42" stroke-width="1.6"/>
+  <rect x="24" y="24" width="452" height="452" fill="none" stroke="#e5e8e1" stroke-opacity=".24" stroke-width="1.2"/>
+  <text x="44" y="76" fill="#e8ece5" font-family="Times New Roman, serif" font-style="italic" font-size="20" letter-spacing="3">THE SMITHS</text>
+  <text x="44" y="138" fill="#f1f2ec" font-family="Times New Roman, serif" font-size="48" font-weight="600" letter-spacing="-1">The Queen</text>
+  <text x="44" y="188" fill="#f1f2ec" font-family="Times New Roman, serif" font-style="italic" font-size="48" letter-spacing="-1">Is Dead</text>
+  <text x="44" y="454" fill="#d8e0d9" fill-opacity=".68" font-family="Courier New, monospace" font-size="13" letter-spacing="2.4">1986 • ROUGH TRADE • LP</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#152836"/>
+      <stop offset="60%" stop-color="#0e1b26"/>
+      <stop offset="100%" stop-color="#081017"/>
+    </linearGradient>
+    <radialGradient id="blueglow" cx="68%" cy="42%" r="44%">
+      <stop offset="0%" stop-color="#4e89a8" stop-opacity=".42"/>
+      <stop offset="100%" stop-color="#0e1b26" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="500" height="500" fill="url(#night)"/>
+  <rect width="500" height="500" fill="url(#blueglow)"/>
+  <g fill="none" stroke="#cfe0ea" stroke-opacity=".28">
+    <line x1="250" y1="54" x2="250" y2="446" stroke-width="1"/>
+    <circle cx="332" cy="212" r="88" stroke-width="1.6"/>
+    <circle cx="332" cy="212" r="46" stroke-width="1.2"/>
+    <circle cx="332" cy="212" r="12" fill="#cfe0ea" fill-opacity=".8"/>
+  </g>
+  <rect x="24" y="24" width="452" height="452" fill="none" stroke="#cfe0ea" stroke-opacity=".22" stroke-width="1.2"/>
+  <text x="44" y="84" fill="#d9e6ee" font-family="Courier New, monospace" font-size="14" letter-spacing="3.5">MILES DAVIS</text>
+  <text x="44" y="344" fill="#edf4f7" font-family="Times New Roman, serif" font-style="italic" font-size="56" letter-spacing="-1">Kind of</text>
+  <text x="44" y="402" fill="#8bc2dc" font-family="Times New Roman, serif" font-size="56" letter-spacing="-1">Blue</text>
+  <text x="44" y="454" fill="#cfe0ea" fill-opacity=".62" font-family="Courier New, monospace" font-size="13" letter-spacing="2.2">1959 • COLUMBIA • STEREO</text>
+</svg>

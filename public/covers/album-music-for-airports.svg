@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <rect width="500" height="500" fill="#e6e4dc"/>
+  <g stroke="#152b2b" stroke-opacity=".16" stroke-width="1.2">
+    <line x1="0" y1="125" x2="500" y2="125"/>
+    <line x1="0" y1="250" x2="500" y2="250"/>
+    <line x1="0" y1="375" x2="500" y2="375"/>
+    <line x1="125" y1="0" x2="125" y2="500"/>
+    <line x1="250" y1="0" x2="250" y2="500"/>
+    <line x1="375" y1="0" x2="375" y2="500"/>
+  </g>
+  <path d="M58 294 C132 198 202 332 288 228 C346 158 398 242 446 212" fill="none" stroke="#1f5350" stroke-width="3.2"/>
+  <path d="M58 332 C152 276 226 364 316 286 C366 244 410 278 446 266" fill="none" stroke="#152b2b" stroke-opacity=".46" stroke-width="1.8"/>
+  <circle cx="152" cy="242" r="7" fill="#1f5350"/>
+  <circle cx="316" cy="204" r="5" fill="#152b2b"/>
+  <rect x="24" y="24" width="452" height="452" fill="none" stroke="#152b2b" stroke-opacity=".22" stroke-width="1.2"/>
+  <text x="44" y="72" fill="#152b2b" font-family="Courier New, monospace" font-size="14" letter-spacing="3">AMBIENT 1</text>
+  <text x="44" y="114" fill="#152b2b" font-family="Times New Roman, serif" font-size="36" letter-spacing="-0.5">Music for Airports</text>
+  <text x="44" y="420" fill="#152b2b" font-family="Times New Roman, serif" font-style="italic" font-size="24">Brian Eno</text>
+  <text x="44" y="454" fill="#152b2b" fill-opacity=".6" font-family="Courier New, monospace" font-size="13" letter-spacing="2.2">1978 • POLYDOR • 33 ⅓ RPM</text>
+</svg>

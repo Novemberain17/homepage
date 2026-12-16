@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#254245"/>
+      <stop offset="56%" stop-color="#183033"/>
+      <stop offset="100%" stop-color="#e2dfd7"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="#e2dfd7"/>
+  <rect x="0" y="0" width="400" height="352" fill="#1a3436"/>
+  <g stroke="#e2dfd7" stroke-opacity=".28" fill="none" stroke-width="1.4">
+    <path d="M56 352 V210 A48 48 0 0 1 152 210 V352"/>
+    <path d="M152 352 V174 A48 48 0 0 1 248 174 V352"/>
+    <path d="M248 352 V210 A48 48 0 0 1 344 210 V352"/>
+    <line x1="36" y1="352" x2="364" y2="352" stroke-opacity=".7"/>
+  </g>
+  <g stroke="#1a3436" stroke-opacity=".24" fill="none" stroke-width="1.3">
+    <path d="M56 352 V418 A48 48 0 0 0 152 418 V352"/>
+    <path d="M152 352 V442 A48 48 0 0 0 248 442 V352"/>
+    <path d="M248 352 V418 A48 48 0 0 0 344 418 V352"/>
+  </g>
+  <circle cx="200" cy="174" r="18" fill="#d9d5c8" fill-opacity=".86"/>
+  <text x="44" y="64" fill="#e2dfd7" font-family="Times New Roman, serif" font-style="italic" font-size="16" letter-spacing="2.2">ITALO CALVINO</text>
+  <text x="44" y="96" fill="#e2dfd7" font-family="Times New Roman, serif" font-size="27">Invisible Cities</text>
+  <text x="44" y="502" fill="#152b2b" font-family="Songti SC, serif" font-size="34" font-weight="600" letter-spacing="3">看不见的城市</text>
+  <text x="44" y="534" fill="#152b2b" fill-opacity=".68" font-family="PingFang SC, sans-serif" font-size="15" letter-spacing="1.5">伊塔洛·卡尔维诺</text>
+  <text x="44" y="568" fill="#152b2b" fill-opacity=".5" font-family="Courier New, monospace" font-size="12" letter-spacing="2">ARCHIVE BOOK / 03</text>
+</svg>

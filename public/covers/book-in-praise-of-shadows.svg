@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="shadow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1f2827"/>
+      <stop offset="60%" stop-color="#131919"/>
+      <stop offset="100%" stop-color="#0b1010"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e9e4d5" stop-opacity=".34"/>
+      <stop offset="55%" stop-color="#d8d1bc" stop-opacity=".12"/>
+      <stop offset="100%" stop-color="#d8d1bc" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#shadow)"/>
+  <polygon points="0,120 148,0 250,0 0,315" fill="url(#beam)"/>
+  <ellipse cx="200" cy="396" rx="92" ry="20" fill="none" stroke="#ded6c1" stroke-opacity=".55" stroke-width="1.5"/>
+  <path d="M108 396 C116 462 152 486 200 486 C248 486 284 462 292 396" fill="#0d1313" stroke="#ded6c1" stroke-opacity=".24" stroke-width="1.4"/>
+  <path d="M138 394 Q200 406 262 394" fill="none" stroke="#efe9d8" stroke-opacity=".75" stroke-width="1.6"/>
+  <rect x="28" y="28" width="344" height="544" fill="none" stroke="#ded6c1" stroke-opacity=".16" stroke-width="1.2"/>
+  <text x="318" y="106" fill="#e8e2d2" font-family="Songti SC, serif" font-size="38" letter-spacing="8" writing-mode="tb">阴翳礼赞</text>
+  <text x="272" y="108" fill="#e8e2d2" fill-opacity=".62" font-family="Songti SC, serif" font-size="16" letter-spacing="4" writing-mode="tb">谷崎润一郎</text>
+  <text x="48" y="96" fill="#e8e2d2" fill-opacity=".72" font-family="Times New Roman, serif" font-style="italic" font-size="17">In Praise</text>
+  <text x="48" y="118" fill="#e8e2d2" fill-opacity=".72" font-family="Times New Roman, serif" font-style="italic" font-size="17">of Shadows</text>
+  <text x="48" y="544" fill="#e8e2d2" fill-opacity=".46" font-family="Courier New, monospace" font-size="12" letter-spacing="2">ARCHIVE BOOK / 02</text>
+</svg>
