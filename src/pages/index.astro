@@ -2,6 +2,8 @@
 import '../site.css';
 const parts = [['work','作品集','Selected Works'],['about','关于我','About Me'],['books','书架','Bookshelf'],['posts','文章','Writing']];
 const items=Object.entries(import.meta.glob('../entries/*.md',{eager:true})).map(([path,m]:[string,any])=>({id:'entry-'+path.split('/').pop().slice(0,-3),...m.frontmatter,Content:m.Content})).sort((a,b)=>a.id.localeCompare(b.id));
+const byGroup=Object.fromEntries(parts.map(([id])=>[id,items.filter(x=>x.group===id)]));
+const pad=(n:number)=>String(n).padStart(2,'0');
 const name='Eason';
 ---
 <!doctype html>
@@ -37,7 +39,7 @@ const name='Eason';
 <span>Eason’s Archive</span></button>
 <div class="back face" inert>
 <div class="small">EASON’S ARCHIVE</div>
-<div class="tracks">{parts.map(([id,zh,en])=><a href={'#'+id}>{en}<span>{zh}</span></a>)}</div>
+<div class="tracks">{parts.map(([id,zh,en],i)=><a href={'#'+id}><em class="idx">{pad(i+1)}</em>{en}<span>{zh}</span></a>)}</div>
 <div class="backmeta"><span>Personal Archive<br/>Stereo • 33 ⅓ RPM</span><div class="barcode"></div></div>
 </div></div>
 <div class="shade"></div>
@@ -45,23 +47,36 @@ const name='Eason';
 <button id="flip" aria-pressed="false"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M 8 8 V3 H20 V8 M8 15 V21 H20 V15 M14 16 Q-5 14 5 9 M23 9 Q32 13 17 16 M11 13 L14 16 L10 18"/></svg><span>翻转唱片</span></button>
 <footer><div><strong>Personal Archive</strong><small id="side">SIDE A &nbsp; / &nbsp; 封面</small></div><div class="catalog"><div class="barcode"></div><small>EA–001 &nbsp; STEREO</small></div></footer>
 </section>
-{parts.map(([id,zh,en])=><section class="view content" id={id} hidden>
-<div class="over"><a href="#home">唱片首页</a><span>示例内容</span></div>
+{parts.map(([id,zh,en])=>{
+const list=byGroup[id]||[];
+return <section class="view content" id={id} hidden>
+<div class="over"><a href="#home">唱片首页</a><span class="meta">{id==='about'?'EA–001 · 唱片内页':`EA–001 · 共 ${list.length} 项`}</span></div>
 <h1>{en}<small>{zh}</small></h1>
 <div class:list={['list',id]}>
-{items.filter(x=>x.group===id).map(({id:key,title,note,art,Content})=>id==='about'?<article><h2>{title}</h2><Content/></article>:<a class="entry" href={'#'+key}>
+{list.map(({id:key,title,note,art,Content},idx)=>id==='about'?<article><h2>{title}</h2><Content/></article>:<a class="entry" href={'#'+key}>
 {art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
 {art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
-<strong>{title}</strong><span>{note}</span></a>)}
+<div class="entry-head"><em class="num">{pad(idx+1)}</em><strong>{title}</strong></div><span>{note}</span></a>)}
 </div>
-</section>)}
-{items.filter(x=>x.group!=='about').map(({id,title,note,group,art,Content})=><section class="view content" id={id} data-group={group} hidden>
-<div class="over"><a href={'#'+group}>返回{parts.find(x=>x[0]===group)?.[1]}</a><span>示例内容</span></div>
+</section>;
+})}
+{items.filter(x=>x.group!=='about').map(({id,title,note,group,art,Content})=>{
+const siblings=byGroup[group]||[];
+const idx=siblings.findIndex(x=>x.id===id);
+const prev=idx>0?siblings[idx-1]:null;
+const next=idx<siblings.length-1?siblings[idx+1]:null;
+return <section class="view content" id={id} data-group={group} data-prev={prev?.id||''} data-next={next?.id||''} hidden>
+<div class="over"><a href={'#'+group}>返回{parts.find(x=>x[0]===group)?.[1]}</a><span class="meta">TRACK {pad(idx+1)} / {pad(siblings.length)}</span></div>
 <article><h1>{title}</h1><div class="byline">{note}</div>
 {art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
 {art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
 <Content/></article>
-</section>)}
+{(prev||next)&&<div class="pager" role="navigation" aria-label="同栏目上下篇">
+{prev?<a class="prev" href={'#'+prev.id}><small>← 上一篇</small><strong>{prev.title}</strong></a>:<span></span>}
+{next?<a class="next" href={'#'+next.id}><small>下一篇 →</small><strong>{next.title}</strong></a>:<span></span>}
+</div>}
+</section>;
+})}
 </main>
 <script is:inline>
 const q=s=>document.querySelector(s), home=q('#home'), flip=q('#flip');
@@ -96,6 +111,10 @@ document.addEventListener('keydown',e=>{
  }else if(e.key==='m'||e.key==='M'){
   e.preventDefault();
   toggleAudio();
+ }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+  const active=document.querySelector('.view:not([hidden])');
+  const dest=e.key==='ArrowLeft'?active?.dataset.prev:active?.dataset.next;
+  if(dest){e.preventDefault();location.hash=dest;}
  }
 });
 route();
