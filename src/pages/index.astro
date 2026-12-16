@@ -13,12 +13,16 @@ const name='Eason';
 <title>{name} — Personal Archive</title>
 <meta name="description" content="一张可以翻面的个人唱片，收藏作品、关于我、书架和文章。"/>
 <link rel="icon" href="./disc.svg"/>
+<script is:inline>try{if(localStorage.getItem('ea-theme')==='dim')document.documentElement.dataset.theme='dim'}catch{}</script>
 </head>
 <body>
 <header>
 <a class="brand" href="#home" aria-label="Eason 主页"><svg viewBox="0 0 44 36" aria-hidden="true">{Array.from({length:6},(_,i)=><ellipse cx={12+i*4} cy="18" rx="9" ry="16" transform={`rotate(23 ${12+i*4} 18)`} />)}</svg>{name}</a>
 <nav aria-label="主导航">{parts.map(([id,zh])=><a href={'#'+id}>{zh}</a>)}</nav>
-<button id="audio" aria-pressed="false" aria-label="播放海浪声"><span class="wave">{[6,13,20,9,16,8,4].map((height,i)=><i style={`height:${height}px;animation-delay:-${i*.33}s`}></i>)}</span><span id="status">声音关</span></button>
+<div class="controls">
+<button type="button" id="theme" aria-pressed="false" aria-label="切换阴翳夜间模式"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5A6.5 6.5 0 0 0 9 15.5Z" fill="currentColor"/></svg><span id="theme-status">日间</span></button>
+<button type="button" id="audio" aria-pressed="false" aria-label="播放海浪声"><span class="wave">{[6,13,20,9,16,8,4].map((height,i)=><i style={`height:${height}px;animation-delay:-${i*.33}s`}></i>)}</span><span id="status">声音关</span></button>
+</div>
 </header>
 <main>
 <section id="home" class="view" aria-label="唱片首页">
@@ -111,6 +115,9 @@ document.addEventListener('keydown',e=>{
  }else if(e.key==='m'||e.key==='M'){
   e.preventDefault();
   toggleAudio();
+ }else if(e.key==='d'||e.key==='D'){
+  e.preventDefault();
+  toggleTheme();
  }else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
   const active=document.querySelector('.view:not([hidden])');
   const dest=e.key==='ArrowLeft'?active?.dataset.prev:active?.dataset.next;
@@ -184,6 +191,20 @@ async function toggleAudio(){
 }
 audio.onclick=toggleAudio;
 if(disc)disc.onclick=toggleAudio;
+const themeBtn=q('#theme');
+function syncThemeUI(dim){
+ document.documentElement.dataset.theme=dim?'dim':'';
+ themeBtn.setAttribute('aria-pressed',String(dim));
+ themeBtn.setAttribute('aria-label',dim?'切换回日间模式':'切换阴翳夜间模式');
+ q('#theme-status').textContent=dim?'阴翳':'日间';
+}
+function toggleTheme(){
+ const dim=document.documentElement.dataset.theme!=='dim';
+ syncThemeUI(dim);
+ try{localStorage.setItem('ea-theme',dim?'dim':'light');}catch{}
+}
+syncThemeUI(document.documentElement.dataset.theme==='dim');
+themeBtn.onclick=toggleTheme;
 </script>
 </body>
 </html>
