@@ -27,7 +27,7 @@ nav a:hover:after,nav a[aria-current]:after,.over a:hover:after{transform:scaleX
 .shade{bottom:-.8%;height:1.7%;left:-3%;width:100%;background:radial-gradient(ellipse,#000b 32%,transparent 71%);transition:transform .9s}
 .turned .shade{transform:translateX(8%)}
 .lp,.jacket{position:absolute;bottom:0;aspect-ratio:1;transition:transform 1s cubic-bezier(.65,0,.18,1);-webkit-box-reflect:below 0 linear-gradient(transparent 79%,#0003)}
-.lp{height:98.5%;right:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0px 1px,#0008 1.4px,transparent 2.5px),conic-gradient(from -15deg,#08090a,#1c1c1d 10deg,#09090a 37deg,#020203 62deg,#111113 96deg,#060606 126deg,#272727 169deg,#090909 190deg,#030303 248deg,#1e1f20 285deg,#050505 317deg,#08090a);box-shadow:inset 0 0 0 3px #111,inset 0 0 0 4px #303030,inset 0 0 0 6px #0a0a0a,0 1px 2px #0006}
+.lp{display:block;text-align:initial;height:98.5%;right:0;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0px 1px,#0008 1.4px,transparent 2.5px),conic-gradient(from -15deg,#08090a,#1c1c1d 10deg,#09090a 37deg,#020203 62deg,#111113 96deg,#060606 126deg,#272727 169deg,#090909 190deg,#030303 248deg,#1e1f20 285deg,#050505 317deg,#08090a);box-shadow:inset 0 0 0 3px #111,inset 0 0 0 4px #303030,inset 0 0 0 6px #0a0a0a,0 1px 2px #0006}
 .lp:before{content:"";position:absolute;inset:3%;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 4.8cqw,#000a 4.9cqw 5.1cqw,#ffffff0a 5.17cqw 5.22cqw)}
 .grain,.back:before{position:absolute;inset:0;border-radius:inherit;background:url(./grain.svg);opacity:.045;pointer-events:none}
 .label{position:absolute;inset:32%;border-radius:50%;background:#204847;box-shadow:0 0 0 2px #111,0 0 0 3px #313131,0 0 0 1.7cqw #080808;animation:spin 11s linear infinite paused;color:#f4f2e9}
@@ -42,6 +42,11 @@ nav a:hover:after,nav a[aria-current]:after,.over a:hover:after{transform:scaleX
 .front img{width:100%;height:100%;display:block}
 .front span{position:absolute;bottom:4%;left:4.3%;font:600 2.1cqw var(--roman);letter-spacing:-.045em}
 .turned .lp{transform:translateX(-56.1%)}
+@media(hover:hover){
+#home:not(.turned) .assembly:hover .lp{transform:translateX(2.4%)}
+#home:not(.turned) .lp:hover{transform:translateX(4.8%)}
+#home.turned .lp:hover{transform:translateX(-59%)}
+}
 .turned .jacket{transform:translateX(54.5%)}
 .turned .front{transform:rotateY(-180deg)}
 .back{transform:rotateY(180deg);background:#deddda;display:grid;align-items:center;text-align:center;padding:5%;grid-template-rows:12% 1fr 12%}

@@ -21,16 +21,16 @@ const name='Eason';
 <main>
 <section id="home" class="view" aria-label="唱片首页">
 <div class="assembly">
-<div class="lp" aria-hidden="true">
-<div class="grain"></div>
-<div class="label">
+<button type="button" class="lp" id="disc" aria-pressed="false" aria-label="点击唱片播放或关闭海浪声">
+<span class="grain"></span>
+<span class="label">
 <svg viewBox="0 0 200 200">
 <defs><path id="ring" d="M 100,100 m -84,0 a 84,84 0 1,1 168,0 a 84,84 0 1,1 -168,0"/></defs>
 <text><textPath href="#ring" textLength="524" lengthAdjust="spacing">EASON ✧ PERSONAL ARCHIVE ✧ EASON ✧ PERSONAL ARCHIVE ✧ </textPath></text>
 </svg>
 <b>33 ⅓</b>
-</div>
-</div>
+</span>
+</button>
 <div class="jacket">
 <button class="front face" aria-label="翻转封面，查看目录">
 <img src="./surf.webp" alt="黑白人像与青绿色海浪拼贴" fetchpriority="high" width="1254" height="1254"/>
@@ -86,39 +86,85 @@ function route(){
 window.addEventListener('hashchange',route);
 q('.brand').onclick=()=>turn(false);
 document.addEventListener('keydown',e=>{
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='Escape'){
- if(!home.hidden)turn(false);
- else location.hash=document.querySelector('.view:not([hidden])').dataset.group||'home';
+  if(!home.hidden)turn(false);
+  else location.hash=document.querySelector('.view:not([hidden])').dataset.group||'home';
+ }else if((e.key==='f'||e.key==='F')&&!home.hidden){
+  e.preventDefault();
+  turn(!home.classList.contains('turned'));
+ }else if(e.key==='m'||e.key==='M'){
+  e.preventDefault();
+  toggleAudio();
  }
 });
 route();
-let ctx;
-const audio=q('#audio');
-audio.onclick=async()=>{
+let ctx,master,playing=false,stopTimer;
+const audio=q('#audio'),disc=q('#disc');
+function syncAudioUI(on){
+ document.body.classList.toggle('playing',on);
+ audio.setAttribute('aria-pressed',String(on));
+ audio.setAttribute('aria-label',on?'关闭海浪声':'播放海浪声');
+ disc?.setAttribute('aria-pressed',String(on));
+ disc?.setAttribute('aria-label',on?'点击唱片关闭海浪声':'点击唱片播放海浪声');
+ q('#status').textContent=on?'声音开':'声音关';
+}
+async function toggleAudio(){
  try{
- if(ctx){await ctx.close();ctx=null;}
- else{
- ctx=new AudioContext();
- await ctx.resume();
- const n=ctx.sampleRate*9, buffer=ctx.createBuffer(2,n,ctx.sampleRate);
- for(let c=0;c<2;c++){
-  const data=buffer.getChannelData(c);
-  for(let i=0;i<n;i++)data[i]=Math.random()*2-1;
+  if(stopTimer){clearTimeout(stopTimer);stopTimer=null;}
+  if(playing){
+   playing=false;
+   syncAudioUI(false);
+   if(ctx&&master){
+    const closing=ctx,now=closing.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setValueAtTime(master.gain.value,now);
+    master.gain.linearRampToValueAtTime(0.0001,now+.45);
+    ctx=null;master=null;
+    stopTimer=setTimeout(()=>closing.close().catch(()=>{}),500);
+   }
+   return;
+  }
+  const c=new AudioContext();
+  await c.resume();
+  const n=c.sampleRate*10,buffer=c.createBuffer(2,n,c.sampleRate);
+  for(let ch=0;ch<2;ch++){
+   const data=buffer.getChannelData(ch);
+   let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+   for(let i=0;i<n;i++){
+    const w=Math.random()*2-1;
+    b0=.99886*b0+w*.0555179;
+    b1=.99332*b1+w*.0750759;
+    b2=.96900*b2+w*.1538520;
+    b3=.86650*b3+w*.3104856;
+    b4=.55000*b4+w*.5329522;
+    b5=-.7616*b5-w*.0168980;
+    data[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.055;
+    b6=w*.115926;
+   }
+  }
+  const source=c.createBufferSource();source.buffer=buffer;source.loop=true;
+  const low=c.createBiquadFilter();low.type='lowpass';low.frequency.value=620;low.Q.value=.7;
+  const swell=c.createOscillator(),amp=c.createGain(),depth=c.createGain();
+  swell.frequency.value=.105;depth.gain.value=.24;amp.gain.value=.58;
+  swell.connect(depth).connect(amp.gain);
+  const breeze=c.createGain();breeze.gain.value=420;
+  swell.connect(breeze).connect(low.frequency);
+  const out=c.createGain();
+  out.gain.setValueAtTime(0.0001,c.currentTime);
+  out.gain.linearRampToValueAtTime(.95,c.currentTime+.95);
+  source.connect(low).connect(amp).connect(out).connect(c.destination);
+  swell.start();source.start();
+  ctx=c;master=out;playing=true;
+  syncAudioUI(true);
+ }catch{
+  playing=false;ctx=null;master=null;
+  syncAudioUI(false);
+  q('#status').textContent='声音不可用';
  }
- const source=ctx.createBufferSource();source.buffer=buffer;source.loop=true;
- const low=ctx.createBiquadFilter();low.type='lowpass';low.frequency.value=760;
- const swell=ctx.createOscillator(),amp=ctx.createGain(),depth=ctx.createGain();
- swell.frequency.value=.113;depth.gain.value=.075;amp.gain.value=.118;
- swell.connect(depth).connect(amp.gain);
- const breeze=ctx.createGain();breeze.gain.value=510;
- swell.connect(breeze).connect(low.frequency);
- source.connect(low).connect(amp).connect(ctx.destination);swell.start();source.start();
- }
- document.body.classList.toggle('playing',!!ctx);
- audio.setAttribute('aria-pressed',String(!!ctx));audio.setAttribute('aria-label',ctx?'关闭海浪声':'播放海浪声');
- q('#status').textContent=ctx?'声音开':'声音关';
- }catch{q('#status').textContent='声音不可用';}
-};
+}
+audio.onclick=toggleAudio;
+if(disc)disc.onclick=toggleAudio;
 </script>
 </body>
 </html>
