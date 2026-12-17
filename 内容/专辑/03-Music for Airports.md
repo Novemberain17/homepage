@@ -1,7 +1,5 @@
 ---
-title: Music for Airports
-group: books
-kind: album
+id: entry-10
 note: Brian Eno · 1978
 cover: ./covers/album-music-for-airports.svg
 ---

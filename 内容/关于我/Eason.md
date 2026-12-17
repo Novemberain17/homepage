@@ -1,6 +1,5 @@
 ---
-title: Eason
-group: about
+id: entry-03
 note: 关于我
 ---
 你好，我是 Eason。

@@ -1,7 +1,5 @@
 ---
-title: Kind of Blue
-group: books
-kind: album
+id: entry-13
 note: Miles Davis · 1959
 cover: ./covers/album-kind-of-blue.svg
 ---
