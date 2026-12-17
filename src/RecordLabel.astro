@@ -1,0 +1,95 @@
+---
+interface Props { side: 'A' | 'B' }
+const { side } = Astro.props;
+const front = side === 'A';
+const mark = front ? 'Scorpio' : 'ENTP';
+const caption = front ? '表面风平浪静' : '我有个不成熟的想法';
+const x = front ? 145 : 92;
+const stamp = front ? 61 : 179;
+const id = 'press-' + side;
+---
+<span class:list={['label-face', front ? 'label-a' : 'label-b']}>
+  <span class="label-rot">
+    <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={`Side ${side} · ${mark} · ${caption}`}>
+      <defs>
+        <path id={id+'-top'} d="M 12 120 A 108 108 0 0 1 228 120"/>
+        <path id={id+'-bottom'} d="M 5 120 A 115 115 0 0 0 235 120"/>
+        <path id={id+'-spark'} d="M0-10C1-2 2-1 8 0C2 1 1 2 0 10C-1 2-2 1-8 0C-2-1-1-2 0-10Z"/>
+      </defs>
+      <g fill="none" stroke="currentColor">
+        <circle cx="120" cy="120" r="117.5" stroke-width=".8"/>
+        <circle cx="120" cy="120" r="103.5" stroke-width="1.2"/>
+        <circle cx="120" cy="120" r="101.2" stroke-width=".5"/>
+        <circle cx="120" cy="120" r="11.5" stroke-width=".7"/>
+      </g>
+      <g class="rim" text-anchor="middle">
+        <text><textPath href={'#'+id+'-top'} startOffset="50%">EASON’S ARCHIVE　 ✦　 PERSONAL PRESSING</textPath></text>
+        <text><textPath href={'#'+id+'-bottom'} startOffset="50%">EA–001　 ✦　 33 ⅓ RPM　 ✦　 STEREO</textPath></text>
+      </g>
+      {[0,180].map(rotation=><g transform={`rotate(${rotation} 120 120)`}>
+        <use href={'#'+id+'-spark'} transform="translate(230 120) scale(.63)" class="spot"/>
+        {[-19,-14,-9,9,14,19].map(deg=><path transform={`rotate(${deg} 120 120)`} d="M228 120h5" stroke="currentColor" stroke-width=".9"/>)}
+      </g>)}
+      <g transform={`translate(${stamp} 115)`} text-anchor="middle">
+        <text class="edition" y="-22">SIDE</text>
+        <text class="letter" y="13">{side}</text>
+        <path d="M-17 21H17" stroke="currentColor" stroke-width=".9"/>
+        <text class="edition" y="34">{front?'FIXED WATER':'WHAT IF?'}</text>
+      </g>
+      {front ? (
+        <g>
+          <!-- Two engraved pincers and jointed legs, mirrored around the carapace. -->
+          <g transform="translate(154 85) rotate(-17)">
+            {[1,-1].map(direction=><g transform={`scale(${direction} 1)`}>
+              <path d="M6-5 20-10 24-19 28-18 25-7 8 0Z"/>
+              <path d="M22-15C16-21 17-29 26-35 23-31 22-26 25-24 29-27 33-31 32-39 40-29 35-17 27-14Z"/>
+              <path d="M34-31Q35-23 28-18" stroke="var(--stock)" stroke-width="1.15" fill="none"/>
+              <path d="M7-1 21 1 31-6 37-4 31-3 23 5 7 4ZM8 5 22 8 32 4 38 9 31 7 23 12 8 10ZM8 11 21 16 28 15 30 23 26 18 21 20 7 16ZM6 18 17 24 22 36 17 32 14 26 5 23Z"/>
+            </g>)}
+            <path d="M-10 0Q-11-10-5-13L-2-10 0-14 2-10 5-13Q11-10 10 0Q0-4-10 0Z"/>
+            <circle cx="-3.5" cy="-6" r="1.25" fill="var(--stock)"/>
+            <circle cx="3.5" cy="-6" r="1.25" fill="var(--stock)"/>
+            <path d="M-10 1Q0-2 10 1L11 7Q0 4-11 7ZM-11 8.5Q0 5.5 11 8.5L10 14Q0 11-10 14ZM-10 15.5Q0 12.5 10 15.5L8 21Q0 19-8 21ZM-8 22.4Q0 20 8 22.4L5 28H-5Z"/>
+            <path d="M-4 29H5L6 36 0 39-4 36ZM1 40 7 36 14 40 12 47 6 46ZM14 47 16 40 23 39 27 45 21 48ZM29 44 24 38 28 32 35 34 34 40ZM36 32 29 30Q28 23 34 21 39 17 36 11 44 16 40 25Z"/>
+          </g>
+          <use href={'#'+id+'-spark'} transform="translate(155 44) scale(1.08)" class="spot"/>
+          <use href={'#'+id+'-spark'} transform="translate(105 82) scale(.57)"/>
+          <use href={'#'+id+'-spark'} transform="translate(197 141) scale(.49)"/>
+          <path d="M132 139q8-9 16-3t16-2M133 144q8-9 16-3t16-2" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        </g>
+      ) : (
+        <g>
+          <!-- An orbit around a question mark, with a wandering red satellite. -->
+          <g fill="none" stroke="currentColor" transform="rotate(-28 80 92)">
+            <ellipse cx="80" cy="92" rx="59" ry="16" stroke-width="1.8"/>
+            <ellipse cx="80" cy="92" rx="54" ry="26" stroke-width=".7" stroke-dasharray="2 3"/>
+          </g>
+          <path d="M70 108C66 92 90 84 90 63 90 50 81 45 71 49 64 52 62 58 64 61 75 58 81 72 72 78 60 86 45 72 53 56 61 39 93 33 106 51 125 78 75 91 76 108Z" stroke="var(--stock)" stroke-width="4" paint-order="stroke"/>
+          <circle cx="73" cy="123" r="8" class="spot"/>
+          <use href={'#'+id+'-spark'} transform="translate(125 56) scale(1.1)" class="spot"/>
+          <use href={'#'+id+'-spark'} transform="translate(44 87) scale(.7)"/>
+          <use href={'#'+id+'-spark'} transform="translate(96 127) scale(.65)"/>
+          <circle cx="123" cy="87" r="3"/>
+          <circle cx="51" cy="135" r="1.7"/>
+        </g>
+      )}
+      <g text-anchor="middle">
+        <text class="name" x={x} y="172">{mark}</text>
+        <text class="caption" x={x} y="188">{caption}</text>
+      </g>
+    </svg>
+  </span>
+</span>
+
+<style>
+  .label-a{--stock:#c5dfd4;--spot:#df4125;color:#0a312b}
+  .label-b{--stock:#0b413b;--spot:#ff7353;color:#e9f1df;transform:rotateY(180deg)}
+  .label-face{background:var(--stock)}
+  .spot{fill:var(--spot)}
+  .rim{font:600 8.4px "Helvetica Neue",Arial,sans-serif;letter-spacing:1.18px}
+  .edition{font:600 7.6px "Helvetica Neue",Arial,sans-serif;letter-spacing:1px}
+  .letter{font:bold italic 39px var(--roman)}
+  .name{font:bold italic 32px var(--roman);letter-spacing:-1.8px}
+  .caption{font:600 9.6px "Songti SC","STSong",serif;letter-spacing:.8px}
+  .label-b .caption{font-size:9.2px;letter-spacing:.2px}
+</style>

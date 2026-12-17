@@ -1,6 +1,7 @@
 ---
 import '../site.css';
-const parts = [['work','作品集','Selected Works'],['about','关于我','About Me'],['books','书架','Books & Records'],['posts','文章','Writing']];
+import RecordLabel from '../RecordLabel.astro';
+const parts = [['work','作品集','Selected Works'],['about','关于我','About Me'],['books','收藏','Collection'],['posts','文章','Writing']];
 import type { MarkdownInstance } from 'astro';
 const sections: Record<string, string> = {作品集:'work', 关于我:'about', 书籍:'books', 专辑:'books', 文章:'posts'};
 const parsePrefix = (raw: string) => {
@@ -68,70 +69,53 @@ const name='Eason';
 <head>
 <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>{name} — Personal Archive</title>
-<meta name="description" content="一张可以翻面的个人唱片，收藏作品、关于我、书架和文章。"/>
+<meta name="description" content="一张可以翻面的个人唱片，收录作品、个人介绍、音乐与书籍收藏和文章。"/>
 <link rel="icon" href="./disc.svg"/>
 <script is:inline>try{if(localStorage.getItem('ea-theme')==='dim')document.documentElement.dataset.theme='dim'}catch{}</script>
 </head>
 <body class="is-home">
 <header>
-<a class="brand" href="#home" aria-label="Eason 主页"><svg viewBox="0 0 44 36" aria-hidden="true">{Array.from({length:6},(_,i)=><ellipse cx={12+i*4} cy="18" rx="9" ry="16" transform={`rotate(23 ${12+i*4} 18)`} />)}</svg>{name}</a>
-<nav aria-label="主导航" inert>{parts.map(([id,zh])=><a href={'#'+id}>{zh}</a>)}</nav>
-<div class="controls">
-<button type="button" id="theme" aria-pressed="false" aria-label="切换阴翳夜间模式"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5A6.5 6.5 0 0 0 9 15.5Z" fill="currentColor"/></svg><span id="theme-status">日间</span></button>
-<button type="button" id="audio" aria-pressed="false" aria-label="播放海浪声"><span class="wave">{[6,13,20,9,16,8,4].map((height,i)=><i style={`height:${height}px;animation-delay:-${i*.33}s`}></i>)}</span><span id="status">声音关</span></button>
-</div>
+  <div class="index-veil" hidden></div>
+  <nav class="stage-menu" id="stage-menu" aria-label="主导航">
+    <div class="stage-bar">
+      <a class="stage-brand" href="#home" aria-label="Eason 唱片首页">Eason</a>
+      {parts.map(([id,zh])=><a class="nav-item" href={'#'+id}>{zh}</a>)}
+      {shelfAlbums.length>0 && <button type="button" data-shelf-filter="album" aria-pressed="false">专辑</button>}
+      {shelfBooks.length>0 && <button type="button" data-shelf-filter="book" aria-pressed="false">书籍</button>}
+      <button id="index-toggle" type="button" aria-expanded="false" aria-controls="stage-index" aria-label="收藏索引">
+        <span>索引</span>
+        <svg viewBox="0 0 12 7" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg>
+      </button>
+    </div>
+    <div id="stage-index" hidden>
+      <div id="index-list" role="group" aria-label="选择藏品"></div>
+    </div>
+    <div class="archive-tools">
+      <div class="index-tools">
+        <button type="button" data-shelf-filter="all" aria-pressed="false">全部藏品</button>
+        <button type="button" data-view-mode="grid">网格视图</button>
+        <button type="button" data-view-mode="stage">展架视图</button>
+      </div>
+      <div class="controls">
+        <button type="button" id="theme" aria-pressed="false" aria-label="切换阴翳夜间模式"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.5"/><path d="M9 2.5A6.5 6.5 0 0 0 9 15.5Z" fill="currentColor"/></svg><span id="theme-status">日间</span></button>
+        <button type="button" id="audio" aria-pressed="false" aria-label="播放海浪声"><span class="wave">{[6,13,20,9,16,8,4].map((height,i)=><i style={`height:${height}px;animation-delay:-${i*.33}s`}></i>)}</span><span id="status">声音关</span></button>
+      </div>
+    </div>
+  </nav>
 </header>
 <main>
 <section id="home" class="view" aria-label="唱片首页">
 <div class="assembly">
-<button type="button" class="lp" id="disc" aria-pressed="false" aria-label="点击唱片开始或暂停转动">
+<button type="button" class="lp" id="disc" aria-describedby="label-description" aria-pressed="false" aria-label="点击唱片开始或暂停转动">
 <span class="grain"></span>
 <span class="label">
 <span class="label-flip">
-<span class="label-face label-a">
-<span class="label-rot">
-<svg viewBox="0 0 200 200" aria-hidden="true">
-<defs><path id="ring-a" d="M 100,100 m -84,0 a 84,84 0 1,1 168,0 a 84,84 0 1,1 -168,0"/></defs>
-<circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width=".8"/>
-<circle cx="100" cy="100" r="35" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="1.2"/>
-<text class="ring-txt"><textPath href="#ring-a" textLength="524" lengthAdjust="spacing">EASON ✧ PERSONAL ARCHIVE ✧ STEREO 33 ⅓ RPM ✧ EA–001 ✧ </textPath></text>
-<text x="100" y="54" text-anchor="middle" class="lbl-cap">PERSONAL ARCHIVE</text>
-<line x1="76" y1="61" x2="124" y2="61" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/>
-<text x="148" y="96" text-anchor="middle" class="lbl-side">SIDE A</text>
-<text x="148" y="111" text-anchor="middle" class="lbl-mono">33 ⅓ RPM</text>
-<path d="M136 121 Q142 117 148 121 T160 121" fill="none" stroke="currentColor" stroke-opacity=".75" stroke-width="1.2"/>
-<text x="52" y="102" text-anchor="middle" class="lbl-mono-lg">E.</text>
-<text x="52" y="115" text-anchor="middle" class="lbl-micro">TIDAL PRESS</text>
-<line x1="78" y1="145" x2="122" y2="145" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
-<text x="100" y="157" text-anchor="middle" class="lbl-mono">EA–001 · STEREO</text>
-</svg>
-</span>
-</span>
-<span class="label-face label-b">
-<span class="label-rot">
-<svg viewBox="0 0 200 200" aria-hidden="true">
-<defs><path id="ring-b" d="M 100,100 m -84,0 a 84,84 0 1,1 168,0 a 84,84 0 1,1 -168,0"/></defs>
-<circle cx="100" cy="100" r="72" fill="none" stroke="currentColor" stroke-opacity=".32" stroke-width=".8"/>
-<circle cx="100" cy="100" r="68" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width=".6"/>
-<circle cx="100" cy="100" r="35" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2"/>
-<text class="ring-txt"><textPath href="#ring-b" textLength="524" lengthAdjust="spacing">SIDE B ✧ WORKS • ABOUT • SHELF • WRITING ✧ EASON ARCHIVE ✧ </textPath></text>
-<text x="100" y="54" text-anchor="middle" class="lbl-title">Eason’s Archive</text>
-<line x1="74" y1="61" x2="126" y2="61" stroke="currentColor" stroke-opacity=".35" stroke-width=".8"/>
-<text x="52" y="96" text-anchor="middle" class="lbl-side">SIDE B</text>
-<text x="52" y="110" text-anchor="middle" class="lbl-mono">EA–001</text>
-<text x="52" y="122" text-anchor="middle" class="lbl-micro">01 — 04</text>
-<text x="131" y="88" class="lbl-track">01 WORKS</text>
-<text x="131" y="98" class="lbl-track">02 ABOUT</text>
-<text x="131" y="108" class="lbl-track">03 SHELF</text>
-<text x="131" y="118" class="lbl-track">04 WRITING</text>
-<line x1="78" y1="145" x2="122" y2="145" stroke="currentColor" stroke-opacity=".3" stroke-width=".8"/>
-<text x="100" y="157" text-anchor="middle" class="lbl-mono">33 ⅓ · INDEX</text>
-</svg>
-</span>
-</span>
+<RecordLabel side="A"/>
+<RecordLabel side="B"/>
 </span>
 </span>
 </button>
+<span id="label-description" hidden>A 面，天蝎座，表面风平浪静。B 面，ENTP，我有个不成熟的想法。</span>
 <div class="jacket">
 <button class="front face" aria-label="翻转封面，查看目录">
 <img src="./surf.webp" alt="黑白人像与青绿色海浪拼贴" fetchpriority="high" width="1254" height="1254"/>
@@ -147,67 +131,35 @@ const name='Eason';
 </section>
 {parts.map(([id,zh,en])=>{
 const list=byGroup[id]||[];
-const meta=id==='about'
-  ?'EA–001 · 唱片内页'
-  :id==='books'
-    ?`EA–001 · ${shelfBooks.length} 本书 / ${shelfAlbums.length} 张专辑`
-    :`EA–001 · 共 ${list.length} 项`;
+const meta=id==='about'?'EA–001 · 唱片内页':`EA–001 · 共 ${list.length} 项`;
 return <section class:list={['view content', id==='books'&&'books-view']} id={id} data-shelf-mode={id==='books'?'stage':undefined} hidden>
-<div class="over"><a href="#home">唱片首页</a><span class="meta">{meta}</span></div>
+{id!=='books' && <div class="over"><a href="#home">唱片首页</a><span class="meta">{meta}</span></div>}
 {id==='books'?(
 <>
 <div class="shelf-stage" id="shelf-stage">
-  <canvas id="shelf-canvas" class="shelf-canvas" aria-label="立体实体藏品展架，支持滚轮、拖拽、方向键切换与空格翻面"></canvas>
+  <canvas id="shelf-canvas" tabindex="0" class="shelf-canvas" aria-label="立体实体藏品展架，支持滚轮、拖拽、方向键切换与空格翻面"></canvas>
 
-  <div class="a24-topbar">
-    <div class="a24-info" id="stage-info" aria-live="polite">
-      <div class="stage-mask"><h1 class="a24-title" id="stage-title">{shelfAll[0]?.title}</h1></div>
-      <div class="a24-credits">
-        <div class="a24-credit">
-          <div class="stage-rule"></div>
-          <span class="a24-label">CATEGORY</span>
-          <div class="stage-mask"><span class="a24-val" id="stage-cat">{shelfAll[0]?.kind==='album'?'Album · 专辑':'Book · 书籍'}</span></div>
-        </div>
-        <div class="a24-credit">
-          <div class="stage-rule"></div>
-          <span class="a24-label" id="stage-by-label">{shelfAll[0]?.kind==='album'?'ARTIST / YEAR':'AUTHOR'}</span>
-          <div class="stage-mask"><span class="a24-val" id="stage-note">{shelfAll[0]?.note}</span></div>
-        </div>
-        <div class="a24-credit">
-          <div class="stage-rule"></div>
-          <span class="a24-label">ARCHIVE</span>
-          <div class="stage-mask"><span class="a24-val stage-mono" id="stage-pos">01 / {pad(shelfAll.length)}</span></div>
-        </div>
-      </div>
-      <div class="a24-actions">
-        <button type="button" class="stage-btn" id="stage-flip" aria-pressed="false">翻看背面 <em>Space</em></button>
-        <a class="stage-btn is-primary" id="stage-open" href={shelfAll[0]?'#'+shelfAll[0].id:'#books'}>阅读笔记 →</a>
-      </div>
-    </div>
-
-    <div class="a24-controls">
-      <div class="shelf-tabs" role="tablist" aria-label="书架分类">
-        <button type="button" role="tab" data-shelf-filter="all" aria-selected="true">全部 <em>{pad(shelfAll.length)}</em></button>
-        {shelfAlbums.length>0 && <button type="button" role="tab" data-shelf-filter="album" aria-selected="false">专辑 <em>{pad(shelfAlbums.length)}</em></button>}
-        {shelfBooks.length>0 && <button type="button" role="tab" data-shelf-filter="book" aria-selected="false">书籍 <em>{pad(shelfBooks.length)}</em></button>}
-      </div>
-      <div class="shelf-mode-switch" role="group" aria-label="浏览视图">
-        <button type="button" data-view-mode="stage" aria-pressed="true">展架</button>
-        <button type="button" data-view-mode="grid" aria-pressed="false">网格</button>
-      </div>
-    </div>
+  <svg id="shelf-ink" aria-hidden="true"><path pathLength="1"/><path pathLength="1"/></svg>
+  <div class="stage-info" id="stage-info" aria-live="polite" aria-atomic="true">
+    <div class="stage-mask"><h1 id="stage-title">{shelfAll[0]?.title}</h1></div>
+    <dl>
+      <div><dt id="stage-by-label">Artist</dt><dd class="stage-mask"><span id="stage-note"></span></dd></div>
+      <div id="stage-year-row"><dt>Year</dt><dd class="stage-mask"><span id="stage-year"></span></dd></div>
+      <div><dt id="stage-cat">Record</dt><dd class="stage-mask"><span id="stage-pos"></span></dd></div>
+    </dl>
+    <button type="button" id="stage-flip" title="空格键翻面" aria-pressed="false">
+      <svg viewBox="0 0 24 18" aria-hidden="true"><ellipse cx="12" cy="9" rx="4.8" ry="7.7"/><path d="M5 5.8C-3 8 1 12.5 12 12.5S27 8 19 5.8M2 5.5l3 .3-.6 3"/></svg>
+      <span>翻看背面</span>
+    </button>
   </div>
 
-  <div class="a24-bottom" id="stage-quote-panel">
-    <span class="a24-quote-label">LINER NOTE</span>
-    <div class="stage-mask"><blockquote class="a24-quote" id="stage-quote">{shelfAll[0]?.excerpt?`“${shelfAll[0].excerpt}”`:'点击或按回车查看笔记。'}</blockquote></div>
-    <div class="a24-nav">
-      <button type="button" class="stage-arrow" id="stage-prev" aria-label="上一件藏品">←</button>
-      <div class="stage-dots" id="stage-dots" role="tablist" aria-label="藏品索引"></div>
-      <button type="button" class="stage-arrow" id="stage-next" aria-label="下一件藏品">→</button>
-    </div>
-  </div>
-
+  <a class="stage-reading" id="stage-open" href={shelfAll[0]?'#'+shelfAll[0].id:'#books'} title="阅读笔记">
+    <svg class="stage-stars" viewBox="0 0 58 16" aria-hidden="true">
+      {[7,29,51].map((x,i)=><path transform={`translate(${x} 8) scale(${i===1?1:.69})`} d="M0-8Q.5-.5 8 0Q.5.5 0 8Q-.5.5-8 0Q-.5-.5 0-8"/>)}
+    </svg>
+    <span id="stage-caption">Liner Notes</span>
+    <div class="stage-mask"><blockquote id="stage-quote"></blockquote></div>
+  </a>
   <div class="shelf-assets" id="shelf-assets" hidden>
     {shelfAll.map(item=>(
       <div
@@ -225,20 +177,6 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
 </div>
 
 <div class="shelf-grid-wrap" id="shelf-grid-view">
-  <div class="shelf-grid-header">
-    <h1>{en}<small>{zh}</small></h1>
-    <div class="shelf-controls">
-      <div class="shelf-tabs" role="tablist" aria-label="书架分类">
-        <button type="button" role="tab" data-shelf-filter="all" aria-selected="true">全部 <em>{pad(shelfAll.length)}</em></button>
-        {shelfAlbums.length>0 && <button type="button" role="tab" data-shelf-filter="album" aria-selected="false">专辑 <em>{pad(shelfAlbums.length)}</em></button>}
-        {shelfBooks.length>0 && <button type="button" role="tab" data-shelf-filter="book" aria-selected="false">书籍 <em>{pad(shelfBooks.length)}</em></button>}
-      </div>
-      <div class="shelf-mode-switch" role="group" aria-label="浏览视图">
-        <button type="button" data-view-mode="stage" aria-pressed="true">展架</button>
-        <button type="button" data-view-mode="grid" aria-pressed="false">网格</button>
-      </div>
-    </div>
-  </div>
   <div class="shelves">
   {[
     {kind:'album',en:'Albums',zh:'喜欢的专辑',items:shelfAlbums},
@@ -342,24 +280,77 @@ function turn(b){
 }
 q('.front').onclick=()=>turn(true);
 q('.back').onclick=e=>{if(!e.target.closest('a'))turn(false);};
+const menu=q('#stage-menu'), indexPanel=q('#stage-index'), indexToggle=q('#index-toggle');
+const indexListEl=q('#index-list'), indexLabel=q('#index-toggle span');
+let indexLeaveTimer, hoverOpened=false;
+function setIndex(open){
+ clearTimeout(indexLeaveTimer);
+ hoverOpened=false;
+ indexPanel.hidden=q('.index-veil').hidden=!open;
+ menu.classList.toggle('is-open',open);
+ indexToggle.setAttribute('aria-expanded',String(open));
+ indexLabel.textContent=open ? String(indexListEl.childElementCount).padStart(2,'0') : '索引';
+ q('main').inert=open;
+ if(open){
+  indexPanel.scrollTop=0;
+  indexListEl.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});
+ }
+}
+document.addEventListener('archive:close-index',()=>setIndex(false));
+indexToggle.onpointermove=e=>{
+ if(e.pointerType!=='mouse'||!indexPanel.hidden)return;
+ setIndex(true);
+ hoverOpened=true;
+};
+indexToggle.onclick=e=>{
+ if(hoverOpened && e.detail){hoverOpened=false;return;}
+ setIndex(indexPanel.hidden);
+};
+menu.onpointerenter=()=>clearTimeout(indexLeaveTimer);
+menu.onpointerleave=e=>{
+ if(e.pointerType==='mouse' && hoverOpened)
+  indexLeaveTimer=setTimeout(()=>setIndex(false),140);
+};
+q('.index-veil').onclick=()=>setIndex(false);
+menu.addEventListener('click',e=>{if(e.target.closest('a'))setIndex(false);});
+menu.addEventListener('focusout',e=>{
+ if(e.relatedTarget instanceof Node && !menu.contains(e.relatedTarget))setIndex(false);
+});
 function route(){
  const target=document.getElementById(location.hash.slice(1));
  const page=target?.classList.contains('view')?target:home;
  const isHome=page===home;
  document.body.classList.toggle('is-home',isHome);
- const topNav=q('header nav');
- if(topNav)topNav.inert=isHome;
+ document.body.classList.toggle('is-reading',!isHome && page.id!=='books');
+ setIndex(false);
+ menu.classList.toggle('in-collection',(page.dataset.group||page.id)==='books');
  document.querySelectorAll('.view').forEach(el=>el.hidden=page!==el);
  document.querySelectorAll('nav a').forEach(link=>link.hash==='#'+(page.dataset.group||page.id)?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'));
- document.title=isHome?'Eason — Personal Archive':(page.id==='books'?'Books & Records · Eason':page.querySelector('h1').innerText+' · Eason');
+ document.title=isHome?'Eason — Personal Archive':(page.id==='books'?'Collection · Eason':page.querySelector('h1').innerText+' · Eason');
  if(page.dataset.group==='books'&&window.__syncShelfToId)window.__syncShelfToId(page.id);
  if(window.__setShelfVisible)window.__setShelfVisible(page.id==='books');
+ q('main').scrollTop=0;
  window.scrollTo(0,0);
 }
 window.addEventListener('hashchange',route);
-q('.brand').onclick=()=>turn(false);
+q('.stage-brand').onclick=()=>turn(false);
 document.addEventListener('keydown',e=>{
  if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(!indexPanel.hidden){
+  if(e.key==='Escape'){setIndex(false);indexToggle.focus();}
+  if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+   const rows=Array.from(indexListEl.children);
+   if(!rows.length)return;
+   e.preventDefault();
+   hoverOpened=false;
+   const i=rows.indexOf(document.activeElement);
+   const next=e.key==='Home'?0:e.key==='End'?rows.length-1:
+     i<0?Math.max(0,rows.findIndex(row=>row.matches('[aria-current=true]'))):
+     (i+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length;
+   rows[next].focus();
+  }
+  return;
+ }
  const active=document.querySelector('.view:not([hidden])');
  const inShelfStage=active?.id==='books'&&active.dataset.shelfMode!=='grid';
  if(e.key==='Escape'){
@@ -510,6 +501,7 @@ const canvas = document.getElementById('shelf-canvas') as HTMLCanvasElement | nu
 const assetNodes = [...document.querySelectorAll<HTMLElement>('#shelf-assets .shelf-asset')];
 
 if (booksView && canvas && assetNodes.length) {
+  const closeIndex = () => document.dispatchEvent(new Event('archive:close-index'));
   const titleEl = document.getElementById('stage-title')!;
   const catEl = document.getElementById('stage-cat')!;
   const byLabelEl = document.getElementById('stage-by-label')!;
@@ -518,14 +510,16 @@ if (booksView && canvas && assetNodes.length) {
   const openEl = document.getElementById('stage-open') as HTMLAnchorElement;
   const quoteEl = document.getElementById('stage-quote')!;
   const flipBtn = document.getElementById('stage-flip') as HTMLButtonElement;
-  const dotsEl = document.getElementById('stage-dots')!;
+  const yearEl = document.getElementById('stage-year')!;
+  const yearRow = document.getElementById('stage-year-row')!;
+  const captionEl = document.getElementById('stage-caption')!;
+  const indexList = document.getElementById('index-list')!;
   const infoPanel = document.getElementById('stage-info')!;
-  const quotePanel = document.getElementById('stage-quote-panel')!;
   const filterBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-shelf-filter]')];
   const modeBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view-mode]')];
-  const gridGroups = [...document.querySelectorAll<HTMLElement>('#shelf-grid-view .shelf-group')];
+  const gridView = document.getElementById('shelf-grid-view')!;
+  const gridGroups = [...gridView.querySelectorAll<HTMLElement>('.shelf-group')];
   const pad2 = (n: number) => String(n).padStart(2, '0');
-
   const items: ShelfItemMeta[] = assetNodes.map((node) => ({
     id: node.dataset.id || '',
     kind: node.dataset.kind === 'album' ? 'album' : 'book',
@@ -536,37 +530,54 @@ if (booksView && canvas && assetNodes.length) {
   }));
 
   let mode: 'stage' | 'grid' = 'stage';
-  let currentFilter: 'all' | 'album' | 'book' = 'all';
+  let currentFilter: 'all' | 'album' | 'book' = items[0].kind;
   let lastId = '';
+  const credits = (item: ShelfItemMeta) => item.note.split(/\s+·\s+(?=\d{4}$)/);
+  const renderIndex = (list: ShelfItemMeta[]) => {
+    indexList.replaceChildren();
+    list.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const name = document.createElement('span');
+      name.textContent = item.title;
+      const detail = document.createElement('span');
+      const [creator, year] = credits(item);
+      detail.textContent = year || creator;
+      btn.append(name, detail);
+      btn.onclick = () => {
+        closeIndex();
+        if (mode === 'grid' || booksView.hidden) {
+          location.hash = '#' + item.id;
+        } else {
+          shelf?.goToIndex(idx);
+          canvas.focus({preventScroll:true});
+        }
+      };
+      indexList.appendChild(btn);
+    });
+  };
 
   const shelf = mountShelf3D(canvas, items, {
-    onListChange(list) {
-      dotsEl.innerHTML = '';
-      list.forEach((item, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'stage-dot';
-        btn.setAttribute('role', 'tab');
-        btn.setAttribute('aria-label', `${pad2(idx + 1)} ${item.title}`);
-        btn.title = item.title;
-        btn.onclick = () => shelf?.goToIndex(idx);
-        dotsEl.appendChild(btn);
-      });
-    },
+    onListChange: renderIndex,
     onActiveChange(item, idx, total) {
       lastId = item.id;
       const isAlbum = item.kind === 'album';
+      const [creator, year] = credits(item);
       titleEl.textContent = item.title;
-      catEl.textContent = isAlbum ? 'Album · 专辑' : 'Book · 书籍';
-      byLabelEl.textContent = isAlbum ? 'ARTIST / YEAR' : 'AUTHOR';
-      noteEl.textContent = item.note;
+      catEl.textContent = isAlbum ? 'Record' : 'Book';
+      byLabelEl.textContent = isAlbum ? 'Artist' : 'Author';
+      noteEl.textContent = creator;
+      yearRow.hidden = !year;
+      yearEl.textContent = year || '';
       posEl.textContent = `${pad2(idx + 1)} / ${pad2(total)}`;
       openEl.href = '#' + item.id;
-      quoteEl.textContent = item.excerpt ? `“${item.excerpt}”` : '点击或按回车查看笔记。';
-      dotsEl.querySelectorAll('.stage-dot').forEach((d, i) => {
-        d.setAttribute('aria-selected', String(i === idx));
-      });
-      for (const panel of [infoPanel, quotePanel]) {
+      openEl.setAttribute('aria-label', '阅读《' + item.title + '》笔记');
+      captionEl.textContent = isAlbum ? 'Liner Notes' : 'Reading Notes';
+      const excerpt = item.excerpt.match(/^.{8,43}?[。！？]/u)?.[0] || item.excerpt;
+      quoteEl.textContent = excerpt ? `“${excerpt}”` : '阅读笔记';
+      quoteEl.lang = /[\u3400-\u9FFF]/.test(excerpt) ? 'zh-CN' : 'en';
+      Array.from(indexList.children).forEach((d,i) => d.setAttribute('aria-current',String(i===idx)));
+      for (const panel of [infoPanel, openEl]) {
         panel.classList.remove('is-swapping');
         void panel.offsetWidth;
         panel.classList.add('is-swapping');
@@ -574,41 +585,55 @@ if (booksView && canvas && assetNodes.length) {
     },
     onFlipChange(flipped) {
       flipBtn.setAttribute('aria-pressed', String(flipped));
-      flipBtn.innerHTML = flipped ? '翻回封面 <em>Space</em>' : '翻看背面 <em>Space</em>';
+      flipBtn.querySelector('span')!.textContent = flipped ? '翻回封面' : '翻看背面';
     },
-    onOpen(id) {
-      location.hash = '#' + id;
-    },
-  });
+    onOpen(id) { location.hash = '#' + id; },
+  }, currentFilter);
 
-  const applyFilter = (next: 'all' | 'album' | 'book') => {
+  const updateFilters = (next: 'all' | 'album' | 'book') => {
     currentFilter = next;
-    filterBtns.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.shelfFilter === next)));
+    filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.shelfFilter === next)));
     gridGroups.forEach((g) => {
-      g.hidden = Boolean(next !== 'all' && g.dataset.gridKind !== next);
+      g.hidden = next !== 'all' && g.dataset.gridKind !== next;
     });
-    shelf?.setFilter(next, lastId);
+  };
+  const applyFilter = (next: 'all' | 'album' | 'book') => {
+    updateFilters(next);
+    if (shelf) shelf.setFilter(next, lastId);
+    else renderIndex(items.filter(item => next === 'all' || item.kind === next));
+    if (mode === 'grid') gridView.scrollTop = 0;
+    closeIndex();
   };
 
   const applyMode = (next: 'stage' | 'grid') => {
+    closeIndex();
     mode = next;
     booksView.dataset.shelfMode = mode;
-    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewMode === mode)));
+    modeBtns.forEach(b => { b.hidden = b.dataset.viewMode === mode || !shelf; });
     shelf?.setActive(!booksView.hidden && mode === 'stage');
+    if (mode === 'grid') gridView.scrollTop = 0;
   };
-
   if (!shelf) {
     applyMode('grid');
+    applyFilter('all');
+  } else {
+    updateFilters(currentFilter);
+    applyMode('stage');
   }
 
   filterBtns.forEach((b) => {
-    b.onclick = () => applyFilter((b.dataset.shelfFilter as 'all' | 'album' | 'book') || 'all');
+    b.onclick = () => {
+      if (shelf && booksView.hidden && mode !== 'stage') applyMode('stage');
+      applyFilter(b.dataset.shelfFilter as 'all' | 'album' | 'book');
+      if (booksView.hidden) location.hash = '#books';
+    };
   });
   modeBtns.forEach((b) => {
-    b.onclick = () => applyMode((b.dataset.viewMode as 'stage' | 'grid') || 'stage');
+    b.onclick = () => {
+      applyMode(b.dataset.viewMode as 'stage' | 'grid');
+      if (booksView.hidden) location.hash = '#books';
+    };
   });
-  document.getElementById('stage-prev')?.addEventListener('click', () => shelf?.step(-1));
-  document.getElementById('stage-next')?.addEventListener('click', () => shelf?.step(1));
   flipBtn.addEventListener('click', () => shelf?.toggleFlip());
   window.addEventListener('resize', () => shelf?.resize());
 
@@ -617,16 +642,19 @@ if (booksView && canvas && assetNodes.length) {
   w.__shelfFlip = () => shelf?.toggleFlip();
   w.__shelfUnflip = () => shelf?.unflip() ?? false;
   w.__shelfOpen = () => shelf?.openCurrent();
-  w.__syncShelfToId = (id: string) => shelf?.syncToId(id);
+  const syncItem = (id: string) => {
+    const item = items.find(it => it.id === id);
+    if (!item) return;
+    if (currentFilter !== 'all' && currentFilter !== item.kind) applyFilter(item.kind);
+    shelf?.syncToId(id);
+  };
+  w.__syncShelfToId = syncItem;
+  syncItem(location.hash.slice(1));
   w.__updateShelfTheme = (isDim: boolean) => shelf?.updateTheme(isDim);
   w.__setShelfVisible = (visible: boolean) => {
     shelf?.setActive(visible && mode === 'stage');
   };
 
-  // Sync initial visibility if landed directly on #books
-  if (!booksView.hidden && mode === 'stage') {
-    requestAnimationFrame(() => shelf?.setActive(true));
-  }
 }
 </script>
 </body>

@@ -12,10 +12,10 @@ export interface ShelfItemMeta {
 
 const DISC = {
   radius: 1.0,
-  hole: 0.135,
+  hole: 0.136,
   hub: 0.235,
   thickness: 0.018,
-  edgeBleed: 0.012,
+  edgeBleed: 0.018,
   hubMatrixWidth: 0.38,
 };
 
@@ -26,17 +26,11 @@ const BOOK = {
 };
 
 const LAYOUT = {
-  fov: 36,
-  camDist: 5.3,
-  scale: 0.98,
-  gap: 2.48,
-  slopeY: 0.64,
-  depthGap: 0.72,
-  leadY: 0.04,
-  rotX: -10,
-  rotY: 12,
-  inactiveScale: 0.79,
-  hoverTilt: 0.2,
+  fov: 34.6,
+  camDist: 4.7,
+  rotX: -31.5,
+  rotY: -31,
+  hoverTilt: 0.045,
   flowLean: 0.055,
   flowLeanMax: 0.28,
   flowBank: 0.3,
@@ -125,6 +119,19 @@ function createDiscProceduralMaps() {
   const bnCtx = bnCanvas.getContext('2d')!;
   const bnImg = bnCtx.createImageData(512, 512);
 
+  const silverCanvas = document.createElement('canvas');
+  silverCanvas.width = silverCanvas.height = 512;
+  const silver = silverCanvas.getContext('2d')!;
+  const spectrum = silver.createConicGradient(-.38, 256, 256);
+  for (let side=0;side<2;side++) {
+    const colors = ['#8a93a0','#c0c2cb','#d3e9fe','#adede1','#fffad9','#ffd2e2','#afaacb','#f9faff','#8a93a0'];
+    colors.forEach((color,i) => spectrum.addColorStop((side+i/(colors.length-1))/2,color));
+  }
+  silver.fillStyle = spectrum;
+  silver.fillRect(0,0,512,512);
+  const silverTex = new THREE.CanvasTexture(silverCanvas);
+  silverTex.colorSpace = THREE.SRGBColorSpace;
+
   const brCanvas = document.createElement('canvas');
   brCanvas.width = 512;
   brCanvas.height = 512;
@@ -181,7 +188,7 @@ function createDiscProceduralMaps() {
   const shadowTex = new THREE.CanvasTexture(shCanvas);
   shadowTex.needsUpdate = true;
 
-  return { frontRough, backNormal, backRough, shadowTex };
+  return { frontRough, backNormal, backRough, shadowTex, silverTex };
 }
 
 function createLatheSmooth(points: THREE.Vector2[], segments: number): THREE.LatheGeometry {
@@ -309,6 +316,27 @@ function drawCoverToCanvas(
     const dw = iw * scale;
     const dh = ih * scale;
     ctx.drawImage(imgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    // Tiny catalogue imprint running around the printed rim.
+    if (item.kind === 'album') {
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.font = '500 10px "Helvetica Neue", "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,.8)';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 3;
+      for (const [angle, text] of [[0, 'EASON  /  PERSONAL ARCHIVE'], [Math.PI, item.title + '   •   ' + item.note]] as const) {
+        const letters = Array.from(text.toUpperCase());
+        ctx.save();
+        ctx.rotate(angle - (letters.length - 1) * .012);
+        for (const letter of letters) {
+          ctx.fillText(letter, 0, -w * .467);
+          ctx.rotate(.024);
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
     // Subtle book spine crease highlight on left edge for books
     if (item.kind === 'book') {
       const grad = ctx.createLinearGradient(0, 0, w * 0.075, 0);
@@ -468,7 +496,8 @@ export function mountShelf3D(
     onFlipChange: (flipped: boolean) => void;
     onListChange: (list: ShelfItemMeta[]) => void;
     onOpen: (id: string) => void;
-  }
+  },
+  initialFilter: 'all' | 'album' | 'book'
 ): Shelf3DController | null {
   let renderer: THREE.WebGLRenderer;
   try {
@@ -493,7 +522,7 @@ export function mountShelf3D(
   renderer.toneMappingExposure = dim ? 0.96 : 1.02;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(dim ? 0x131d1d : 0xcacbc9, 7.6, 15.5);
+  scene.fog = new THREE.Fog(dim ? 0x17191a : 0xf4f4f4, 10, 18);
   let envTex = createStudioEnvironment(renderer, dim);
   scene.environment = envTex;
   scene.environmentIntensity = dim ? 1.15 : 1.25;
@@ -524,9 +553,12 @@ export function mountShelf3D(
 
   // Shared physical disc materials (crystal-clear polycarbonate hub + shimmering iridescent optical back)
   const discBackMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#191f2e'),
-    roughness: 0.18,
-    metalness: 1.0,
+    map: maps.silverTex,
+    emissiveMap: maps.silverTex,
+    emissive: 0xffffff,
+    emissiveIntensity: .25,
+    roughness: 0.28,
+    metalness: .66,
     roughnessMap: maps.backRough,
     clearcoat: 0.45,
     clearcoatRoughness: 0.05,
@@ -549,22 +581,22 @@ export function mountShelf3D(
   });
 
   const discHubMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#eef3f6'),
+    color: new THREE.Color('#a5a6b1'),
     roughness: 0.08,
     metalness: 0.22,
     clearcoat: 1.0,
     clearcoatRoughness: 0.03,
     envMapIntensity: 2.2,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.52,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
 
   const discMatrixMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#c2ccd3'),
-    roughness: 0.14,
-    metalness: 0.96,
+    color: new THREE.Color('#a3a1b2'),
+    roughness: 0.42,
+    metalness: 0.42,
     clearcoat: 0.9,
     clearcoatRoughness: 0.06,
     envMapIntensity: 2.2,
@@ -744,11 +776,12 @@ export function mountShelf3D(
   let dragging = false;
   let dragMoved = false;
   let dragStartX = 0;
+  let dragStartY = 0;
   let dragStartPos = 0;
-  let dragLastX = 0;
+  let dragLastDistance = 0;
+  let dragVertical = false;
   let dragLastT = 0;
   let dragVel = 0;
-  let dragPointerId = -1;
 
   const raycaster = new THREE.Raycaster();
   const pointerNDC = new THREE.Vector2(9, 9);
@@ -758,21 +791,19 @@ export function mountShelf3D(
   const clampPos = (p: number) => clamp(p, 0, Math.max(0, activeEntries.length - 1));
   const activeIdx = () => Math.round(clampPos(position));
 
+  let compact = false;
   function updateCameraAndRow() {
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || 560;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const isNarrow = w < 860;
-    const aspectBoost = w / h < 1.25 ? (1.25 - w / h) * 1.45 : 0;
-    camera.position.z = (isNarrow ? 4.8 : LAYOUT.camDist) + aspectBoost;
-    camera.position.y = isNarrow ? -0.05 : 0.04;
-    camera.lookAt(0, isNarrow ? -0.05 : 0, 0);
+    compact = (w <= 760 || w <= h) && !(h <= 550 && w > h);
+    // Keep the disc centre at the same height, independently of its projected rim.
+    camera.position.set(0, 0, LAYOUT.camDist);
     camera.updateProjectionMatrix();
-
-    row.rotation.x = degToRad(isNarrow ? -8 : LAYOUT.rotX);
-    row.rotation.y = degToRad(isNarrow ? 10 : LAYOUT.rotY);
-    row.scale.setScalar(isNarrow ? 0.92 : LAYOUT.scale);
+    const scale = compact ? Math.min(0.88, 1.04 * w / h) : Math.min(1, .81 * w / h);
+    row.position.y = compact ? .017 : .052;
+    row.scale.setScalar(scale);
   }
 
   function reportActive(force = false) {
@@ -808,11 +839,6 @@ export function mountShelf3D(
   function poseAll(dt: number, snap = false): number {
     const n = activeEntries.length;
     if (!n) return 0;
-    const lead = activeIdx();
-    const isNarrow = (canvas.clientWidth || 1000) < 860;
-    const gap = isNarrow ? 2.18 : LAYOUT.gap;
-    const depthGap = isNarrow ? 0.65 : LAYOUT.depthGap;
-
     const lean = clamp(
       Math.sign(flow) * Math.sqrt(Math.abs(flow)) * LAYOUT.flowLean,
       -LAYOUT.flowLeanMax,
@@ -826,21 +852,21 @@ export function mountShelf3D(
       const entry = activeEntries[i];
       const d = i - position;
       const absD = Math.abs(d);
-      const isLead = i === lead;
-      const angle = d * 0.35;
+      const isBook = entry.meta.kind === 'book';
+      const offset = Math.min(1,absD);
+      const ease = offset * offset * (3 - 2 * offset);
+      // On desktop the line recedes to the left. On phones the neighbours
+      // drop below the centre and shrink to two small, tappable previews.
+      const lateral = compact || isBook ? 0 : clamp(d, -1, 1);
+      const x = compact ? d * 1.4 : d * (isBook ? 1.54 : 1.69);
+      const y = (compact ? -.68 * ease : d * .532) - dip;
+      const z = compact ? 0 : clamp(d * .8, -2, 1.55);
+      let rotX = degToRad(isBook ? -13 : LAYOUT.rotX + Math.min(0, lateral) * 9);
+      let rotY = degToRad(isBook ? -22 : LAYOUT.rotY - lateral * 16) + lean;
+      const rotZ = (isBook ? .065 : 0) - lean * LAYOUT.flowBank;
+      const scale = (compact ? 1 - .63 * ease : 1 - .06 * Math.abs(lateral)) * (isBook ? .86 : 1);
 
-      const slopeY = isNarrow ? 0.28 : LAYOUT.slopeY;
-      const x = d * gap;
-      const y = d * slopeY + (isLead ? LAYOUT.leadY : 0) - dip * (isLead ? 0.7 : 1);
-      const z = -absD * depthGap - d * d * 0.05;
-
-      let rotX = 0;
-      let rotY = -clamp(d * 0.14, -0.38, 0.38) + lean * (isLead ? 1 : 1.12);
-      const rotZ = -lean * LAYOUT.flowBank * (isLead ? 0.7 : 1);
-
-      const scale = isLead ? 1.0 : Math.max(LAYOUT.inactiveScale, 1 - absD * (1 - LAYOUT.inactiveScale) * 0.6);
-
-      const isHov = hoveredIdx === i && !dragging ? 1 : 0;
+      const isHov = hoveredIdx === i && !dragging && !reducedMotion() ? 1 : 0;
       entry.hover += (isHov - entry.hover) * Math.min(1, dt * 10);
       if (entry.hover > 0.001) {
         rotX += entry.hover * LAYOUT.hoverTilt * tiltY;
@@ -872,7 +898,7 @@ export function mountShelf3D(
       entry.spinY += (entry.targetSpinY - entry.spinY) * spinAlpha;
       entry.spin.rotation.y = entry.spinY;
 
-      g.visible = absD < 3.6;
+      g.visible = absD < 4;
       g.renderOrder = Math.round(500 + g.position.z * 10 - i * 0.01);
 
       energy +=
@@ -887,6 +913,39 @@ export function mountShelf3D(
     }
 
     return energy;
+  }
+
+  // Project the actual moving silhouette so the pen strokes line up even
+  // during a resize. Each pass has its own uneven radius and open ends.
+  const ink = document.getElementById('shelf-ink')!;
+  const strokes = [...ink.querySelectorAll('path')];
+  const point = new THREE.Vector3();
+  function updateInk() {
+    const entry = activeEntries[activeIdx()];
+    const draw = entry && !compact && !dragging && hoveredIdx === activeIdx()
+      && Math.abs(position - targetPos) < .04 && Math.abs(entry.spinY-entry.targetSpinY)<.1;
+    ink.classList.toggle('draw', Boolean(draw));
+    if (!draw) return;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    strokes.forEach((stroke, pass) => {
+      let path = '';
+      for (let j=0; j<=144; j++) {
+        const t = j/144;
+        const a = 3.55 + pass * .86 + t * (6.01 - pass * .36);
+        const radius = 1.064 + pass * .032 + .02 * Math.sin(5*a+pass*3)
+          + .013 * Math.sin(9*a+pass) + .006 * Math.sin(17*a);
+        let x = Math.cos(a), y = Math.sin(a);
+        if (entry.meta.kind === 'book') {
+          const length = Math.pow(x ** 18 + y ** 18, 1/18);
+          x *= BOOK.width / (2 * length);
+          y *= BOOK.height / (2 * length);
+        }
+        point.set(x*radius,y*radius,entry.meta.kind === 'book' ? BOOK.depth/2 : 0);
+        point.applyMatrix4(entry.group.matrixWorld).project(camera);
+        path += (j ? 'L' : 'M') + ((point.x+1)*w/2).toFixed(1) + ' ' + ((1-point.y)*h/2).toFixed(1);
+      }
+      stroke.setAttribute('d',path);
+    });
   }
 
   function frame(now: number) {
@@ -919,6 +978,7 @@ export function mountShelf3D(
     const energy = poseAll(dt, false);
     reportActive(false);
     renderer.render(scene, camera);
+    updateInk();
 
     const stillMoving =
       dragging ||
@@ -946,7 +1006,7 @@ export function mountShelf3D(
     pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointerNDC, camera);
-    const meshes = activeEntries.map((e) => e.pickMesh);
+    const meshes = activeEntries.filter(e => e.group.visible).map(e => e.pickMesh);
     const hits = raycaster.intersectObjects(meshes, false);
     if (!hits.length) return -1;
     const hitId = hits[0].object.userData.entryId;
@@ -955,11 +1015,11 @@ export function mountShelf3D(
 
   // Wheel / trackpad scrolling (smooth + magnetic snap)
   const onWheel = (e: WheelEvent) => {
-    if (!isStageActive) return;
+    if (!isStageActive || dragging) return;
     const horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-    if (!horizontal && window.innerWidth < 860) return;
+    if (e.ctrlKey) return;
     const delta = horizontal ? e.deltaX : e.deltaY;
-    if (Math.abs(delta) < 1) return;
+    if (Math.abs(delta) < 1 || !activeEntries.length) return;
     e.preventDefault();
     if (!wheelTimer) {
       wheelStartInt = Math.round(targetPos);
@@ -984,19 +1044,21 @@ export function mountShelf3D(
 
   // Pointer drag, hover tilt & click
   const onPointerDown = (e: PointerEvent) => {
-    if (!isStageActive || e.button !== 0) return;
+    if (!isStageActive || e.button !== 0 || !e.isPrimary) return;
+    resetWheel();
     dragging = true;
     dragMoved = false;
     dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
     dragStartPos = position;
-    dragLastX = e.clientX;
+    dragLastDistance = 0;
     dragLastT = performance.now();
     dragVel = 0;
-    dragPointerId = e.pointerId;
   };
 
   const onPointerMove = (e: PointerEvent) => {
-    if (!isStageActive) return;
+    if (!isStageActive || !e.isPrimary) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width > 0 && rect.height > 0) {
       tiltX = clamp(((e.clientX - rect.left) / rect.width - 0.5) * 2, -1, 1);
@@ -1005,22 +1067,22 @@ export function mountShelf3D(
 
     if (dragging) {
       const dx = e.clientX - dragStartX;
-      if (!dragMoved && Math.abs(dx) > 6) {
+      const dy = e.clientY - dragStartY;
+      if (!dragMoved) dragVertical = compact && Math.abs(dy) > Math.abs(dx);
+      const distance = dragVertical ? dy : dx;
+      if (!dragMoved && Math.abs(distance) > 6) {
         dragMoved = true;
         canvas.classList.add('is-dragging');
-        try {
-          canvas.setPointerCapture(dragPointerId);
-        } catch {}
         if (flippedId) unflip();
       }
       if (dragMoved) {
         const now = performance.now();
         const dt = Math.max(8, now - dragLastT);
         const unit = Math.max(150, Math.min(280, rect.width * 0.22));
-        dragVel = (e.clientX - dragLastX) / dt;
-        dragLastX = e.clientX;
+        dragVel = (distance - dragLastDistance) / dt;
+        dragLastDistance = distance;
         dragLastT = now;
-        const raw = dragStartPos - dx / unit;
+        const raw = dragStartPos - distance / unit;
         // Soft elastic resistance past ends
         const maxIdx = Math.max(0, activeEntries.length - 1);
         if (raw < 0) position = raw * 0.28;
@@ -1037,6 +1099,7 @@ export function mountShelf3D(
       const hit = pickAt(e.clientX, e.clientY);
       if (hit !== hoveredIdx) {
         hoveredIdx = hit;
+        wake();
         canvas.style.cursor = hit >= 0 ? 'pointer' : 'grab';
       }
       if (hit >= 0) wake();
@@ -1044,22 +1107,20 @@ export function mountShelf3D(
   };
 
   const onPointerUp = (e: PointerEvent) => {
-    if (!dragging) return;
+    if (!dragging || !e.isPrimary) return;
     dragging = false;
     canvas.classList.remove('is-dragging');
-    if (dragMoved) {
-      const throwSteps = clamp(-dragVel * 1.15, -1.6, 1.6);
+    if (dragMoved || e.type === 'pointercancel') {
+      const throwSteps = performance.now()-dragLastT > 90 ? 0 : clamp(-dragVel * .42, -.8, .8);
       targetPos = clampPos(Math.round(position + throwSteps));
       wake();
-      window.setTimeout(() => {
-        dragMoved = false;
-      }, 40);
+      dragMoved = false;
       return;
     }
 
     // Genuine click (not drag)
     const hit = pickAt(e.clientX, e.clientY);
-    if (hit < 0) return;
+    if (hit < 0) { targetPos = Math.round(targetPos); wake(); return; }
     const cur = activeIdx();
     if (hit !== cur) {
       if (flippedId) unflip();
@@ -1087,8 +1148,16 @@ export function mountShelf3D(
   canvas.addEventListener('pointercancel', onPointerUp);
   canvas.addEventListener('pointerleave', onPointerLeave);
 
+  function resetWheel() {
+    clearTimeout(wheelTimer);
+    wheelTimer = 0;
+  }
+
   function setFilter(filter: 'all' | 'album' | 'book', focusId?: string) {
     unflip();
+    resetWheel();
+    hoveredIdx = -1;
+    ink.classList.remove('draw');
     activeEntries = [];
     allEntries.forEach((entry) => {
       const show = filter === 'all' || entry.meta.kind === filter;
@@ -1113,14 +1182,14 @@ export function mountShelf3D(
     updateCameraAndRow();
     poseAll(0.016, true);
     reportActive(true);
-    renderer.render(scene, camera);
+    if (isStageActive) renderer.render(scene, camera);
   }
 
   function updateTheme(nextDim: boolean) {
     if (nextDim === dim) return;
     dim = nextDim;
     renderer.toneMappingExposure = dim ? 0.96 : 1.02;
-    scene.fog = new THREE.Fog(dim ? 0x131d1d : 0xcacbc9, 7.6, 15.5);
+    scene.fog = new THREE.Fog(dim ? 0x17191a : 0xf4f4f4, 10, 18);
     const oldEnv = envTex;
     envTex = createStudioEnvironment(renderer, dim);
     scene.environment = envTex;
@@ -1167,13 +1236,19 @@ export function mountShelf3D(
         poseAll(0.016, true);
         renderer.render(scene, camera);
         wake();
-      } else if (rafId) {
+      } else {
+        resetWheel();
+        targetPos = Math.round(targetPos);
+        hoveredIdx = -1;
+        ink.classList.remove('draw');
+        dragging = false;
         cancelAnimationFrame(rafId);
         rafId = 0;
       }
     },
     step(dir: number) {
       if (!activeEntries.length) return;
+      resetWheel();
       unflip();
       const next = Math.round(targetPos) + dir;
       if (next < 0) targetPos = activeEntries.length - 1;
@@ -1183,6 +1258,7 @@ export function mountShelf3D(
     },
     goToIndex(idx: number) {
       if (!activeEntries.length) return;
+      resetWheel();
       unflip();
       targetPos = clampPos(idx);
       wake();
@@ -1219,10 +1295,11 @@ export function mountShelf3D(
       updateCameraAndRow();
       poseAll(0.016, true);
       renderer.render(scene, camera);
+      updateInk();
     },
     updateTheme,
   };
 
-  setFilter('all');
+  setFilter(initialFilter);
   return controller;
 }
