@@ -11,6 +11,16 @@ const MIME = {
 };
 
 let page = readFileSync('dist/index.html', 'utf8');
+
+// Inline any local module scripts emitted by Astro/Vite so the single HTML works via file://
+page = page.replace(
+  /<script\s+type="module"\s+src="(?:\.\/|\/)([^"]+\.js)"><\/script>/g,
+  (_, relPath) => {
+    const code = readFileSync(`dist/${relPath}`, 'utf8').replaceAll('</script', '<\\/script');
+    return `<script type="module">${code}</script>`;
+  }
+);
+
 const assets = new Set();
 for (const match of page.matchAll(/(?:src="|href="|url\()["']?\.\/([^"')]+)/g)) {
   assets.add(match[1]);

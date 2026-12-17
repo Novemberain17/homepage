@@ -1,1 +1,1 @@
-{"name":"personal-archive","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build"},"dependencies":{"astro":"7.5.2"}}
+{"name":"personal-archive","private":true,"type":"module","scripts":{"dev":"astro dev","build":"astro build"},"dependencies":{"astro":"7.5.2","three":"^0.187.0"},"devDependencies":{"@types/three":"^0.187.0"}}
