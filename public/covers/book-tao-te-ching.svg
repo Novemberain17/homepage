@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="dd-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebe6da"/>
+      <stop offset="100%" stop-color="#dbd4c4"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#dd-bg)"/>
+  <rect x="28" y="28" width="344" height="544" fill="none" stroke="#1e2421" stroke-opacity=".2" stroke-width="1.2"/>
+  <g fill="none" stroke="#1e2421">
+    <circle cx="176" cy="316" r="102" stroke-opacity=".14" stroke-width="1.2"/>
+    <circle cx="176" cy="316" r="74" stroke-opacity=".28" stroke-width="1.5"/>
+    <path d="M176 242 A74 74 0 0 1 176 390 A37 37 0 0 1 176 316 A37 37 0 0 0 176 242 Z" fill="#1e2421" fill-opacity=".86" stroke="none"/>
+    <circle cx="176" cy="279" r="7" fill="#e5dfd1" stroke="none"/>
+    <circle cx="176" cy="353" r="7" fill="#1e2421" fill-opacity=".86" stroke="none"/>
+  </g>
+  <path d="M56 456 Q132 444 200 456 T344 456" fill="none" stroke="#1e2421" stroke-opacity=".28" stroke-width="1.3"/>
+  <text x="314" y="102" fill="#1e2421" font-family="Songti SC, serif" font-size="42" letter-spacing="10" writing-mode="tb">道德经</text>
+  <text x="268" y="104" fill="#1e2421" fill-opacity=".64" font-family="Songti SC, serif" font-size="16" letter-spacing="4" writing-mode="tb">老子</text>
+  <text x="48" y="88" fill="#1e2421" fill-opacity=".7" font-family="Times New Roman, serif" font-style="italic" font-size="18">Tao Te Ching</text>
+  <text x="48" y="112" fill="#1e2421" fill-opacity=".54" font-family="Times New Roman, serif" font-size="14" letter-spacing="2">LAOZI</text>
+  <text x="48" y="544" fill="#1e2421" fill-opacity=".48" font-family="Courier New, monospace" font-size="12" letter-spacing="2">ARCHIVE BOOK / 06</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#efede6"/>
+      <stop offset="100%" stop-color="#dedcd3"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#lg-bg)"/>
+  <rect x="26" y="26" width="348" height="548" fill="none" stroke="#152b2b" stroke-opacity=".22" stroke-width="1.4"/>
+  <g stroke="#152b2b" stroke-opacity=".1" stroke-width="1">
+    <line x1="46" y1="146" x2="354" y2="146"/>
+    <line x1="46" y1="382" x2="354" y2="382"/>
+    <line x1="200" y1="146" x2="200" y2="382"/>
+  </g>
+  <g fill="none" stroke-width="1.8">
+    <circle cx="152" cy="264" r="68" stroke="#173c3b" stroke-opacity=".82"/>
+    <circle cx="248" cy="264" r="68" stroke="#173c3b" stroke-opacity=".82"/>
+    <circle cx="200" cy="222" r="44" stroke="#b04a33" stroke-opacity=".78"/>
+  </g>
+  <path d="M112 264 H288" stroke="#173c3b" stroke-opacity=".36" stroke-width="1.2" stroke-dasharray="4 4"/>
+  <circle cx="152" cy="264" r="4" fill="#173c3b"/>
+  <circle cx="248" cy="264" r="4" fill="#173c3b"/>
+  <circle cx="200" cy="264" r="4.5" fill="#b04a33"/>
+  <text x="46" y="70" fill="#152b2b" font-family="Times New Roman, serif" font-style="italic" font-size="16" letter-spacing="2">D. Q. MCINERNY</text>
+  <text x="46" y="106" fill="#152b2b" font-family="Times New Roman, serif" font-size="28" letter-spacing="-0.4">Being Logical</text>
+  <text x="46" y="448" fill="#152b2b" font-family="Songti SC, serif" font-size="36" font-weight="600" letter-spacing="3">简单的逻辑学</text>
+  <text x="46" y="486" fill="#152b2b" fill-opacity=".72" font-family="PingFang SC, sans-serif" font-size="15" letter-spacing="1.5">D.Q. 麦克伦尼</text>
+  <text x="46" y="544" fill="#152b2b" fill-opacity=".52" font-family="Courier New, monospace" font-size="12" letter-spacing="2">ARCHIVE BOOK / 05</text>
+</svg>

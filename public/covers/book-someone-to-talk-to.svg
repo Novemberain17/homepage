@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="yj-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#e3dacb"/>
+      <stop offset="100%" stop-color="#cfc2ae"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#yj-bg)"/>
+  <rect x="26" y="26" width="348" height="548" fill="none" stroke="#2c231e" stroke-opacity=".22" stroke-width="1.3"/>
+  <rect x="46" y="146" width="308" height="224" fill="#2c231e"/>
+  <g fill="none" stroke="#e3dacb">
+    <line x1="46" y1="274" x2="354" y2="274" stroke-opacity=".35" stroke-width="1"/>
+    <path d="M168 370 Q198 318 202 274" stroke-opacity=".78" stroke-width="1.6"/>
+    <path d="M234 370 Q204 318 202 274" stroke-opacity=".42" stroke-width="1.2"/>
+    <circle cx="202" cy="216" r="26" stroke-opacity=".42" stroke-width="1.2"/>
+  </g>
+  <circle cx="202" cy="216" r="6" fill="#d9a86c"/>
+  <text x="46" y="70" fill="#2c231e" font-family="Times New Roman, serif" font-style="italic" font-size="16" letter-spacing="2.2">LIU ZHENYUN</text>
+  <text x="46" y="106" fill="#2c231e" font-family="Times New Roman, serif" font-size="27">Someone to Talk To</text>
+  <text x="46" y="448" fill="#2c231e" font-family="Songti SC, serif" font-size="36" font-weight="600" letter-spacing="3">一句顶一万句</text>
+  <text x="46" y="486" fill="#2c231e" fill-opacity=".72" font-family="PingFang SC, sans-serif" font-size="16" letter-spacing="2">刘震云</text>
+  <text x="46" y="544" fill="#2c231e" fill-opacity=".52" font-family="Courier New, monospace" font-size="12" letter-spacing="2">ARCHIVE BOOK / 08</text>
+</svg>
