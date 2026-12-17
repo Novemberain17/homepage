@@ -213,9 +213,18 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
 {['',...topics].map(topic=><button type="button" data-topic={topic} aria-pressed={topic===''}>{topic||'全部'}</button>)}
 </div>}
 <div class:list={['list',id]}>
-{list.map(({id:key,title,note,art,Content,topic},idx)=>id==='about'?<article><h2>{title}</h2><Content/></article>:<a class="entry" data-topic={topic||undefined} href={'#'+key}>
+{list.map(({id:key,title,note,art,cover,Content,topic},idx)=>id==='about'?<article><h2>{title}</h2><Content/></article>:<a class="entry" data-topic={topic||undefined} href={'#'+key}>
 {art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
 {art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
+{art==='louvers'&&(
+  <div class="louvers-thumb" aria-hidden="true">
+    <img src={cover||'./works/louvers-light.jpg'} alt=""/>
+    <span class="louvers-thumb-grid"></span>
+    <span class="louvers-thumb-head"><em>914 — 1015</em><i></i></span>
+    <span class="louvers-thumb-foot">LOUVERS &amp; LIGHT</span>
+  </div>
+)}
+{cover&&!art&&id==='work'&&<img class="work-cover" src={cover} alt={`${title} 封面`}/>}
 <div class="entry-head"><em class="num">{pad(idx+1)}</em><strong>{title}</strong></div><span>{note}</span></a>)}
 </div>
 </>
@@ -233,7 +242,60 @@ return <section class="view content" id={id} data-group={group} data-prev={prev?
 <article><h1>{title}</h1><div class="byline">{note}</div>
 {art==='cover'&&<img src="./surf.webp" alt="潮汐之间封面"/>}
 {art==='echo'&&<div class="poster" aria-hidden="true">{Array.from({length:5},(_,i)=><span style={`opacity:${1-i*.19}`}>Echo</span>)}</div>}
-{cover&&!art&&<div class:list={['detail-cover',kind==='album'?'is-album':'is-book']}><img src={cover} alt={`${title} 封面`}/></div>}
+{art==='louvers'&&(
+  <div class="louvers-study" id="louvers-study" data-mode="poster">
+    <div class="louvers-mat">
+      <div class="louvers-poster-head">
+        <div class="louvers-ov-title">
+          <strong>LOUVERS &amp; LIGHT</strong>
+          <span>CORRIDOR 914 — 1015</span>
+        </div>
+        <div class="louvers-ov-tag">
+          <i class="louvers-dot"></i>
+          <span>N° 01</span>
+        </div>
+      </div>
+      <div class="louvers-frame" id="louvers-frame">
+        <img src={cover||'./works/louvers-light.jpg'} alt="格栅、走廊门牌与午后斜影建筑摄影"/>
+        <div class="louvers-sun" aria-hidden="true"></div>
+        <div class="louvers-grid-lines" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="louvers-poster-foot">
+        <span>ARCHITECTURAL STUDY · EASON</span>
+        <span id="louvers-readout">AFTERNOON · 15:30</span>
+      </div>
+    </div>
+    <div class="louvers-bar">
+      <div class="louvers-modes" role="group" aria-label="展陈模式">
+        <button type="button" data-louver-mode="poster" aria-pressed="true">瑞士海报</button>
+        <button type="button" data-louver-mode="kinetic" aria-pressed="false">午后光影</button>
+        <button type="button" data-louver-mode="print" aria-pressed="false">纯净原片</button>
+      </div>
+      <label class="louvers-slider-wrap" id="louvers-slider-wrap" hidden>
+        <span id="louvers-time">15:30</span>
+        <input id="louvers-slider" type="range" min="0" max="100" value="44" aria-label="调节午后太阳照射角度"/>
+      </label>
+    </div>
+    <div class="louvers-palette" aria-label="从原片提取的建筑色谱">
+      {[
+        ['Concrete','#d8dcda'],
+        ['Corridor','#7a8487'],
+        ['Shadow','#3e474a'],
+        ['Bamboo','#6f9664'],
+        ['Alarm','#be3d31']
+      ].map(([label,hex])=>(
+        <button type="button" class="swatch" data-hex={hex} title={`点击复制 ${hex}`}>
+          <i style={`background:${hex}`}></i>
+          <span>{label}</span>
+          <em>{hex}</em>
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+{cover&&!art&&<div class:list={['detail-cover',kind==='album'?'is-album':kind==='book'?'is-book':'is-work']}><img src={cover} alt={`${title} 封面`}/></div>}
 <Content/></article>
 {(prev||next)&&<div class="pager" role="navigation" aria-label="同栏目上下篇">
 {prev?<a class="prev" href={'#'+prev.id}><small>← 上一篇</small><strong>{prev.title}</strong></a>:<span></span>}
@@ -511,6 +573,53 @@ function toggleTheme(){
 }
 syncThemeUI(document.documentElement.dataset.theme==='dim');
 themeBtn.onclick=toggleTheme;
+(function initLouvers(){
+ const study=q('#louvers-study');
+ if(!study)return;
+ const frame=q('#louvers-frame'),sliderWrap=q('#louvers-slider-wrap'),slider=q('#louvers-slider'),timeEl=q('#louvers-time'),readout=q('#louvers-readout');
+ const modeBtns=[...study.querySelectorAll('[data-louver-mode]')];
+ function applySun(v){
+  const t=Math.max(0,Math.min(1,v/100));
+  const totalMin=Math.round(14*60+t*210);
+  const hh=String(Math.floor(totalMin/60)).padStart(2,'0');
+  const mm=String(totalMin%60).padStart(2,'0');
+  const angle=(-54+t*64).toFixed(1);
+  const shift=((t-0.5)*44).toFixed(1);
+  const warmth=(0.06+t*0.22).toFixed(3);
+  frame.style.setProperty('--sun-angle',angle+'deg');
+  frame.style.setProperty('--sun-shift',shift+'px');
+  frame.style.setProperty('--sun-warmth',warmth);
+  timeEl.textContent=`${hh}:${mm}`;
+  readout.textContent=`AFTERNOON · ${hh}:${mm}`;
+ }
+ modeBtns.forEach(btn=>{
+  btn.onclick=()=>{
+   const m=btn.dataset.louverMode;
+   study.dataset.mode=m;
+   modeBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   sliderWrap.hidden=m!=='kinetic';
+   if(m==='kinetic')applySun(Number(slider.value));
+  };
+ });
+ slider.oninput=()=>applySun(Number(slider.value));
+ frame.addEventListener('pointermove',e=>{
+  if(study.dataset.mode!=='kinetic')return;
+  const r=frame.getBoundingClientRect();
+  if(!r.width)return;
+  const pct=Math.max(0,Math.min(100,Math.round(((e.clientX-r.left)/r.width)*100)));
+  slider.value=String(pct);
+  applySun(pct);
+ });
+ applySun(Number(slider.value));
+ study.querySelectorAll('.swatch').forEach(btn=>{
+  const hex=btn.dataset.hex,em=btn.querySelector('em');
+  btn.onclick=()=>{
+   navigator.clipboard?.writeText(hex).catch(()=>{});
+   em.textContent='COPIED';
+   setTimeout(()=>{em.textContent=hex;},950);
+  };
+ });
+})();
 </script>
 <script>
 import { mountShelf3D, type ShelfItemMeta } from '../shelf3d';

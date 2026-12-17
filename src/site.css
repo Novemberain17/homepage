@@ -251,7 +251,62 @@ h1 small{font:500 18px sans-serif;letter-spacing:.1em;margin-left:18px;white-spa
 .detail-cover{position:relative;margin:0 0 32px;box-shadow:0 14px 30px -14px #0006,0 2px 6px #0003}
 .detail-cover.is-book{width:min(240px,64%);aspect-ratio:2/3}
 .detail-cover.is-album{width:min(300px,78%);aspect-ratio:1/1}
+.detail-cover.is-work{width:100%;aspect-ratio:auto}
 .detail-cover img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;margin:0;display:block}
+.work-cover{object-fit:cover}
+
+/* Architectural Photography & Kinetic Poster ("格栅与斜影") */
+.louvers-thumb{position:relative;width:100%;aspect-ratio:1;margin-bottom:10px;overflow:hidden;background:#d6dad8;isolation:isolate}
+.louvers-thumb img{width:100%;height:100%;margin:0;object-fit:cover;object-position:center 68%;display:block;transition:transform .7s cubic-bezier(.22,1,.36,1),filter .4s}
+.entry:hover .louvers-thumb img{transform:scale(1.035)}
+.louvers-thumb-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0d141638 0%,transparent 28%,transparent 70%,#0d14164a 100%),repeating-linear-gradient(to right,transparent 0 11.8%,#ffffff20 11.8% 12.1%)}
+.louvers-thumb-head{position:absolute;top:14px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;color:#f4f5f2;font:11px/1 "Courier New",monospace;letter-spacing:.14em;text-shadow:0 1px 6px #0006}
+.louvers-thumb-head em{font-style:normal}
+.louvers-thumb-head i{width:7px;height:7px;border-radius:50%;background:#be3d31;box-shadow:0 0 0 2px #f4f5f255}
+.louvers-thumb-foot{position:absolute;bottom:14px;left:16px;color:#f4f5f2;font:italic 600 clamp(14px,1.4vw,19px)/1 var(--roman);letter-spacing:.06em;text-shadow:0 1px 8px #0007}
+
+.louvers-study{margin:0 0 38px;display:grid;gap:14px}
+.louvers-mat{padding:clamp(18px,2.8vw,30px);background:var(--paper);border:1px solid var(--line);box-shadow:0 18px 40px -24px #0005,0 2px 8px #0002;display:grid;gap:14px;transition:padding .4s cubic-bezier(.22,1,.36,1),background-color .35s}
+.louvers-study[data-mode="print"] .louvers-mat{padding:clamp(22px,3.6vw,38px);gap:0}
+.louvers-poster-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding-bottom:10px;border-bottom:1px solid var(--line-strong);transition:opacity .35s ease}
+.louvers-poster-foot{display:flex;justify-content:space-between;gap:12px;padding-top:10px;border-top:1px solid var(--line);font:10.5px/1.2 "Courier New",monospace;letter-spacing:.15em;opacity:.76;transition:opacity .35s ease}
+.louvers-study[data-mode="print"] :is(.louvers-poster-head,.louvers-poster-foot){display:none}
+.louvers-ov-title{display:flex;flex-direction:column;gap:4px}
+.louvers-ov-title strong{font:500 clamp(20px,2.4vw,28px)/1.02 var(--roman);letter-spacing:.06em}
+.louvers-ov-title span,.louvers-ov-tag span{font:10.5px/1.2 "Courier New",monospace;letter-spacing:.15em;opacity:.68}
+.louvers-ov-tag{display:flex;align-items:center;gap:7px}
+.louvers-dot{width:8px;height:8px;border-radius:50%;background:#be3d31;display:inline-block}
+.louvers-frame{position:relative;width:100%;aspect-ratio:4/5;overflow:hidden;background:#cfd4d2;isolation:isolate;cursor:default}
+.louvers-study[data-mode="kinetic"] .louvers-frame{cursor:ew-resize}
+.louvers-frame img{width:100%;height:100%;margin:0;aspect-ratio:auto;object-fit:cover;object-position:center 66%;display:block;transition:filter .5s ease}
+.louvers-study[data-mode="poster"] .louvers-frame img{filter:contrast(1.05) saturate(.94)}
+.louvers-study[data-mode="kinetic"] .louvers-frame img{filter:contrast(1.03) brightness(.98)}
+.louvers-sun{position:absolute;inset:-25%;pointer-events:none;opacity:0;transition:opacity .45s ease;mix-blend-mode:multiply;background:repeating-linear-gradient(var(--sun-angle,-24deg),rgba(22,30,34,.32) 0 18px,transparent 18px 54px);transform:translateX(var(--sun-shift,0px))}
+.louvers-sun:after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,224,174,var(--sun-warmth,.15)),transparent 58%,rgba(16,28,34,.16));mix-blend-mode:screen}
+.louvers-study[data-mode="kinetic"] .louvers-sun{opacity:1}
+.louvers-grid-lines{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none;transition:opacity .35s ease}
+.louvers-grid-lines span{border-right:1px solid #ffffff26}
+.louvers-grid-lines span:last-child{border-right:0}
+.louvers-study[data-mode="print"] .louvers-grid-lines{opacity:0}
+
+.louvers-bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.louvers-modes{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;padding:3px;gap:2px}
+.louvers-modes button{padding:5px 13px;border-radius:999px;font-size:12.5px;letter-spacing:.06em;opacity:.7;transition:background-color .2s,color .2s,opacity .2s}
+.louvers-modes button[aria-pressed="true"]{background:var(--ink);color:var(--paper);opacity:1}
+.louvers-modes button:hover:not([aria-pressed="true"]){opacity:1}
+.louvers-slider-wrap{display:flex;align-items:center;gap:10px;font:12px/1 "Courier New",monospace;letter-spacing:.08em}
+.louvers-slider-wrap input{width:140px;accent-color:var(--ink);cursor:pointer}
+
+.louvers-palette{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.swatch{display:flex;flex-direction:column;gap:4px;text-align:left;padding:4px 0;opacity:.86;transition:opacity .2s,transform .2s}
+.swatch:hover{opacity:1;transform:translateY(-2px)}
+.swatch i{display:block;width:100%;height:22px;border:1px solid var(--line)}
+.swatch span{font:500 11px/1.2 "Helvetica Neue",sans-serif;letter-spacing:.04em}
+.swatch em{font:10px/1.1 "Courier New",monospace;font-style:normal;opacity:.62}
+@media(max-width:600px){
+  .louvers-palette{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .louvers-poster-foot{flex-direction:column;gap:4px}
+}
 .poster{container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(#113938e8,#113938f3),url(./grain.svg);color:#d1dbcd}
 .poster span{font:italic 37cqw/.16 var(--roman);letter-spacing:-.1em;transform:translate(-4%,6%);margin-bottom:8%}
 article{max-width:665px;margin:auto;font:18px/2 var(--roman)}
