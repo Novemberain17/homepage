@@ -2,75 +2,51 @@
 interface Props { side: 'A' | 'B' }
 const { side } = Astro.props;
 const front = side === 'A';
-const mark = front ? 'SCORPIO' : 'ENTP';
-const caption = front ? '表面风平浪静' : '我有个不成熟的想法';
 const id = 'press-' + side;
 ---
 <span class:list={['label-face', front ? 'label-a' : 'label-b']}>
   <span class="label-rot">
-    <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={`Side ${side} · ${mark} · ${caption}`}>
+    <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label={front ? 'Side A · 24' : 'Side B · 24 · Eason'}>
       <defs>
-        <path id={id+'-top'} d="M 22 120 A 98 98 0 0 1 218 120"/>
-        <path id={id+'-bottom'} d="M 14 120 A 106 106 0 0 0 226 120"/>
+        <filter id={id+'-chalk'} x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.19" numOctaves="4" seed={front ? 14 : 29} result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="5.2" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.62" numOctaves="2" seed={front ? 41 : 73} result="speck"/>
+          <feColorMatrix in="speck" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 4.2 -1.05" result="grainMask"/>
+          <feComposite in="rough" in2="grainMask" operator="in"/>
+        </filter>
+        <filter id={id+'-chalk-core'} x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="3" seed={front ? 8 : 52} result="noise2"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise2" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <path id={id+'-rim'} d="M 10 120 A 110 110 0 0 0 230 120"/>
       </defs>
 
-      <!-- Minimal Swiss outer hairline + luminous green orbital arc -->
-      <circle cx="120" cy="120" r="111.5" fill="none" stroke="currentColor" stroke-opacity=".24" stroke-width=".65"/>
-      <circle cx="120" cy="120" r="16.5" fill="none" stroke="currentColor" stroke-opacity=".26" stroke-width=".65"/>
-      <path
-        d={front ? 'M 184 28.7 A 111.5 111.5 0 0 1 216.6 175.8' : 'M 56 211.3 A 111.5 111.5 0 0 1 23.4 64.2'}
-        fill="none"
-        stroke="var(--jade)"
-        stroke-width="1.4"
-        stroke-linecap="round"
-        opacity=".92"
-      />
+      <!-- Subtle physical vinyl pressing ring around the spindle hole (matching reference LP) -->
+      <circle cx="120" cy="120" r="39" fill="none" stroke="#ffffff" stroke-opacity={front ? '.24' : '.4'} stroke-width=".75"/>
+      <circle cx="120" cy="120" r="38.2" fill="none" stroke="#000000" stroke-opacity={front ? '.14' : '.08'} stroke-width=".65"/>
 
-      <!-- Ultra-fine tracked rim micro-type -->
-      <g class="rim" text-anchor="middle">
-        <text><textPath href={'#'+id+'-top'} startOffset="50%">EASON’S ARCHIVE &nbsp;·&nbsp; EA–001</textPath></text>
-        <text><textPath href={'#'+id+'-bottom'} startOffset="50%">33 ⅓ RPM &nbsp;·&nbsp; STEREO &nbsp;·&nbsp; SIDE {side}</textPath></text>
+      <!-- Hand-drawn chalk "24" (layered rough edge + solid chalk core for real pastel texture) -->
+      <g class="chalk-num" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Broad chalky outer grain pass -->
+        <g filter={`url(#${id}-chalk)`} stroke="var(--chalk)" stroke-width="10">
+          <!-- Expressive hand-drawn "2" matching the Adele 21 gesture -->
+          <path d="M 52 90 C 53 50, 79 21, 108 22 C 130 23, 136 45, 121 71 C 102 103, 66 146, 48 175 C 43 183, 48 190, 59 189 C 83 186, 107 183, 130 187 C 136 188, 138 191, 137 195"/>
+          <!-- Expressive hand-drawn "4" in the same loose tall chalk hand -->
+          <path d="M 186 38 C 172 67, 155 101, 141 128 C 139 132, 142 134, 148 134 C 169 132, 191 130, 212 131"/>
+          <path d="M 190 37 C 187 88, 185 142, 190 196"/>
+        </g>
+        <!-- Denser chalk core pass -->
+        <g filter={`url(#${id}-chalk-core)`} stroke="var(--chalk)" stroke-width="5.6" opacity=".94">
+          <path d="M 52 90 C 53 50, 79 21, 108 22 C 130 23, 136 45, 121 71 C 102 103, 66 146, 48 175 C 43 183, 48 190, 59 189 C 83 186, 107 183, 130 187 C 136 188, 138 191, 137 195"/>
+          <path d="M 186 38 C 172 67, 155 101, 141 128 C 139 132, 142 134, 148 134 C 169 132, 191 130, 212 131"/>
+          <path d="M 190 37 C 187 88, 185 142, 190 196"/>
+        </g>
       </g>
 
-      {front ? (
-        <g>
-          <!-- Hero hairline geometric "01" (Adele 21 ultra-thin monoline aesthetic) on the visible right half -->
-          <g fill="none" stroke="var(--jade)" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter">
-            <!-- Geometric "0" -->
-            <rect x="142" y="81" width="33" height="62" rx="16.5"/>
-            <!-- Geometric "1" -->
-            <path d="M 185 82 H 199 V 143"/>
-          </g>
-          <!-- Crisp centered micro-credit directly beneath -->
-          <line x1="142" y1="154" x2="199" y2="154" stroke="currentColor" stroke-opacity=".26" stroke-width=".65"/>
-          <text class="meta-accent" x="170.5" y="167" text-anchor="middle">{mark}</text>
-
-          <!-- Quiet counterweight on the left half (cleanly tucked until spinning) -->
-          <g transform="translate(55 120)" text-anchor="middle">
-            <text class="wordmark" y="-7">EASON</text>
-            <line x1="-18" y1="2" x2="18" y2="2" stroke="var(--jade)" stroke-opacity=".65" stroke-width=".75"/>
-            <text class="caption" y="16">{caption}</text>
-          </g>
-        </g>
-      ) : (
-        <g>
-          <!-- Hero hairline geometric "02" on the visible left half -->
-          <g fill="none" stroke="var(--jade)" stroke-width="2.1" stroke-linecap="square" stroke-linejoin="miter">
-            <!-- Geometric "0" -->
-            <rect x="41" y="81" width="33" height="62" rx="16.5"/>
-            <!-- Geometric "2" (clean circular top arc + crisp diagonal + flat base, Adele 21 style) -->
-            <path d="M 83 97 A 15 15 0 1 1 108.6 107.6 L 82.5 143 H 113"/>
-          </g>
-          <!-- Crisp centered micro-credit beneath -->
-          <line x1="41" y1="154" x2="113" y2="154" stroke="currentColor" stroke-opacity=".26" stroke-width=".65"/>
-          <text class="meta-accent" x="77" y="167" text-anchor="middle">{mark}</text>
-
-          <!-- Quiet counterweight on the right half -->
-          <g transform="translate(185 120)" text-anchor="middle">
-            <text class="wordmark" y="-7">EASON</text>
-            <line x1="-18" y1="2" x2="18" y2="2" stroke="var(--jade)" stroke-opacity=".65" stroke-width=".75"/>
-            <text class="caption" y="16">{caption}</text>
-          </g>
+      {!front && (
+        <g class="rim" text-anchor="middle">
+          <text><textPath href={'#'+id+'-rim'} startOffset="50%">EASON’S ARCHIVE · EA–001 · 33 ⅓ RPM · SIDE B</textPath></text>
         </g>
       )}
     </svg>
@@ -79,36 +55,18 @@ const id = 'press-' + side;
 
 <style>
   .label-a{
-    --stock:#0d100f;
-    --jade:#88c73e;
-    color:#e4e7e2;
-    background:radial-gradient(circle at 34% 28%,#181d1b,#0d100f 62%,#080a09);
+    --chalk:#fcfdf9;
+    background:radial-gradient(circle at 38% 30%,#8ed424,#78c219 58%,#66ae12);
   }
   .label-b{
-    --stock:#f2f2ee;
-    --jade:#5a9d22;
-    color:#121514;
-    background:radial-gradient(circle at 66% 28%,#fafaf7,#f1f1ec 62%,#e6e6e0);
+    --chalk:#74be18;
+    color:#233114;
+    background:radial-gradient(circle at 62% 30%,#fafbf7,#f0f2eb 60%,#e5e8df);
     transform:rotateY(180deg);
   }
   .rim{
-    font:300 6.8px "Helvetica Neue",Arial,sans-serif;
-    letter-spacing:2px;
-    opacity:.56;
-  }
-  .wordmark{
-    font:200 12px "Helvetica Neue",Arial,sans-serif;
-    letter-spacing:3.2px;
-    opacity:.88;
-  }
-  .meta-accent{
-    font:400 7.2px "Helvetica Neue",Arial,sans-serif;
-    letter-spacing:2.4px;
-    fill:var(--jade);
-  }
-  .caption{
-    font:400 7.2px "Songti SC","STSong",serif;
-    letter-spacing:.6px;
-    opacity:.64;
+    font:400 5.4px "Helvetica Neue",Arial,sans-serif;
+    letter-spacing:1.3px;
+    opacity:.48;
   }
 </style>
