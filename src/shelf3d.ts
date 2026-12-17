@@ -908,9 +908,9 @@ export function mountShelf3D(
       // Smooth 3D flip rotation (follows mouse directly during spin-drag, snaps smoothly on release)
       const spinningThis = dragging && dragMode === 'spin' && spinDragEntry === entry;
       if (!spinningThis) {
-        const spinAlpha = snap || reducedMotion() ? 1 : Math.min(1, dt * 8.5);
+        const spinAlpha = snap || reducedMotion() ? 1 : Math.min(1, dt * 4.8);
         entry.spinY += (entry.targetSpinY - entry.spinY) * spinAlpha;
-        entry.spinX += (0 - entry.spinX) * Math.min(1, dt * 7);
+        entry.spinX += (0 - entry.spinX) * Math.min(1, dt * 5.2);
         if (Math.abs(entry.spinX) < 0.0005) entry.spinX = 0;
       }
       entry.spin.rotation.x = entry.spinX;
@@ -1110,9 +1110,9 @@ export function mountShelf3D(
         if (dragMoved) {
           const now = performance.now();
           const dt = Math.max(0.008, (now - dragLastT) / 1000);
-          const sens = Math.PI / Math.max(170, Math.min(260, rect.width * 0.2));
+          const sens = Math.PI / Math.max(320, Math.min(480, rect.width * 0.34));
           const nextY = spinStartY + dx * sens;
-          const nextX = clamp(spinStartX + dy * sens * 0.45, -0.68, 0.68);
+          const nextX = clamp(spinStartX + dy * sens * 0.4, -0.55, 0.55);
           spinVelY = (nextY - spinLastY) / dt;
           spinLastY = nextY;
           dragLastT = now;
@@ -1174,7 +1174,7 @@ export function mountShelf3D(
     if (dragMoved || e.type === 'pointercancel') {
       if (modeWas === 'spin' && entryWas) {
         const recent = performance.now() - dragLastT < 110;
-        const flick = recent ? clamp(spinVelY * 0.16, -1.6, 1.6) : 0;
+        const flick = recent ? clamp(spinVelY * 0.1, -1.1, 1.1) : 0;
         const snappedHalfTurns = Math.round((entryWas.spinY + flick) / Math.PI);
         entryWas.targetSpinY = snappedHalfTurns * Math.PI;
         const nowFlipped = Math.abs(snappedHalfTurns % 2) === 1;

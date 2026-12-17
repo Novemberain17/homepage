@@ -148,10 +148,6 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
       <div id="stage-year-row"><dt>Year</dt><dd class="stage-mask"><span id="stage-year"></span></dd></div>
       <div id="stage-cat-row" hidden><dt id="stage-cat">Book</dt><dd class="stage-mask"><span id="stage-pos"></span></dd></div>
     </dl>
-    <button type="button" id="stage-flip" title="空格键翻面" aria-pressed="false">
-      <svg viewBox="0 0 24 18" aria-hidden="true"><ellipse cx="12" cy="9" rx="4.8" ry="7.7"/><path d="M5 5.8C-3 8 1 12.5 12 12.5S27 8 19 5.8M2 5.5l3 .3-.6 3"/></svg>
-      <span>翻看背面</span>
-    </button>
     <div class="stage-tracks-block" id="stage-tracks-block" hidden>
       <div class="stage-tracks-head">
         <span>Tracks</span>
@@ -533,7 +529,6 @@ if (booksView && canvas && assetNodes.length) {
   const posEl = document.getElementById('stage-pos')!;
   const openEl = document.getElementById('stage-open') as HTMLAnchorElement;
   const quoteEl = document.getElementById('stage-quote')!;
-  const flipBtn = document.getElementById('stage-flip') as HTMLButtonElement;
   const yearEl = document.getElementById('stage-year')!;
   const yearRow = document.getElementById('stage-year-row')!;
   const tracksBlock = document.getElementById('stage-tracks-block')!;
@@ -638,10 +633,7 @@ if (booksView && canvas && assetNodes.length) {
         panel.classList.add('is-swapping');
       }
     },
-    onFlipChange(flipped) {
-      flipBtn.setAttribute('aria-pressed', String(flipped));
-      flipBtn.querySelector('span')!.textContent = flipped ? '翻回封面' : '翻看背面';
-    },
+    onFlipChange() {},
     onOpen(id) { location.hash = '#' + id; },
   }, currentFilter);
 
@@ -689,7 +681,6 @@ if (booksView && canvas && assetNodes.length) {
       if (booksView.hidden) location.hash = '#books';
     };
   });
-  flipBtn.addEventListener('click', () => shelf?.toggleFlip());
   window.addEventListener('resize', () => shelf?.resize());
 
   const w = window as unknown as Record<string, unknown>;
