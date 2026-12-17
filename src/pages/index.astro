@@ -224,6 +224,13 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
     <span class="louvers-thumb-foot">LOUVERS &amp; LIGHT</span>
   </div>
 )}
+{art==='kifune'&&(
+  <div class="louvers-thumb is-kifune" aria-hidden="true">
+    <img src={cover||'./works/kifune-clean.jpg'} alt=""/>
+    <span class="louvers-thumb-head"><em>KYOTO · 81-53</em><i style="background:#c43e24"></i></span>
+    <span class="louvers-thumb-foot">KIFUNE IN RAIN</span>
+  </div>
+)}
 {cover&&!art&&id==='work'&&<img class="work-cover" src={cover} alt={`${title} 封面`}/>}
 <div class="entry-head"><em class="num">{pad(idx+1)}</em><strong>{title}</strong></div><span>{note}</span></a>)}
 </div>
@@ -285,6 +292,62 @@ return <section class="view content" id={id} data-group={group} data-prev={prev?
         ['Shadow','#3e474a'],
         ['Bamboo','#6f9664'],
         ['Alarm','#be3d31']
+      ].map(([label,hex])=>(
+        <button type="button" class="swatch" data-hex={hex} title={`点击复制 ${hex}`}>
+          <i style={`background:${hex}`}></i>
+          <span>{label}</span>
+          <em>{hex}</em>
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+{art==='kifune'&&(
+  <div class="louvers-study kifune-study" id="kifune-study" data-mode="editorial">
+    <div class="louvers-mat">
+      <div class="louvers-poster-head">
+        <div class="louvers-ov-title">
+          <strong>KIFUNE IN RAIN</strong>
+          <span>KYOTO · 貴船神社</span>
+        </div>
+        <div class="louvers-ov-tag">
+          <i class="louvers-dot" style="background:#c43e24"></i>
+          <span>N° 02</span>
+        </div>
+      </div>
+      <div class="kifune-frame" id="kifune-frame" style="--split:48%">
+        <img class="kifune-after" src={cover||'./works/kifune-clean.jpg'} alt="去除行人与雨伞后的雨中贵船神社与京都浅蓝出租车"/>
+        <img class="kifune-before" src="./works/kifune-raw.jpg" alt="修图前的原始照片" aria-hidden="true"/>
+        <div class="kifune-rain" aria-hidden="true"></div>
+        <div class="kifune-divider" aria-hidden="true">
+          <span class="kifune-badge is-left">原片</span>
+          <span class="kifune-handle">↔</span>
+          <span class="kifune-badge is-right">去人后</span>
+        </div>
+      </div>
+      <div class="louvers-poster-foot">
+        <span>FUSHIMI TAXI 121 · EASON</span>
+        <span id="kifune-readout">RAINY SEASON · KYOTO</span>
+      </div>
+    </div>
+    <div class="louvers-bar">
+      <div class="louvers-modes" role="group" aria-label="展陈模式">
+        <button type="button" data-kifune-mode="editorial" aria-pressed="true">京都画幅</button>
+        <button type="button" data-kifune-mode="compare" aria-pressed="false">修图对比</button>
+        <button type="button" data-kifune-mode="rain" aria-pressed="false">胶片雨幕</button>
+      </div>
+      <label class="louvers-slider-wrap" id="kifune-slider-wrap" hidden>
+        <span>拖动对比</span>
+        <input id="kifune-slider" type="range" min="0" max="100" value="48" aria-label="拖动对比修图前后"/>
+      </label>
+    </div>
+    <div class="louvers-palette" aria-label="从京都雨景提取的色谱">
+      {[
+        ['Maple','#789e3c'],
+        ['Torii','#c43e24'],
+        ['Taxi','#9cb4c4'],
+        ['Moss','#2c3b28'],
+        ['Asphalt','#3d4042']
       ].map(([label,hex])=>(
         <button type="button" class="swatch" data-hex={hex} title={`点击复制 ${hex}`}>
           <i style={`background:${hex}`}></i>
@@ -611,6 +674,53 @@ themeBtn.onclick=toggleTheme;
   applySun(pct);
  });
  applySun(Number(slider.value));
+ study.querySelectorAll('.swatch').forEach(btn=>{
+  const hex=btn.dataset.hex,em=btn.querySelector('em');
+  btn.onclick=()=>{
+   navigator.clipboard?.writeText(hex).catch(()=>{});
+   em.textContent='COPIED';
+   setTimeout(()=>{em.textContent=hex;},950);
+  };
+ });
+})();
+(function initKifune(){
+ const study=q('#kifune-study');
+ if(!study)return;
+ const frame=q('#kifune-frame'),sliderWrap=q('#kifune-slider-wrap'),slider=q('#kifune-slider'),readout=q('#kifune-readout');
+ const modeBtns=[...study.querySelectorAll('[data-kifune-mode]')];
+ let dragging=false;
+ function setSplit(v){
+  const pct=Math.max(0,Math.min(100,v));
+  frame.style.setProperty('--split',pct.toFixed(1)+'%');
+  slider.value=String(Math.round(pct));
+ }
+ modeBtns.forEach(btn=>{
+  btn.onclick=()=>{
+   const m=btn.dataset.kifuneMode;
+   study.dataset.mode=m;
+   modeBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   sliderWrap.hidden=m!=='compare';
+   readout.textContent=m==='compare'?'BEFORE / AFTER RETOUCH':m==='rain'?'FUJI FILM · DRIZZLE':'RAINY SEASON · KYOTO';
+  };
+ });
+ slider.oninput=()=>setSplit(Number(slider.value));
+ const updateFromPointer=e=>{
+  const r=frame.getBoundingClientRect();
+  if(!r.width)return;
+  setSplit(((e.clientX-r.left)/r.width)*100);
+ };
+ frame.addEventListener('pointerdown',e=>{
+  if(study.dataset.mode!=='compare')return;
+  dragging=true;
+  try{frame.setPointerCapture(e.pointerId);}catch{}
+  updateFromPointer(e);
+ });
+ frame.addEventListener('pointermove',e=>{
+  if(!dragging||study.dataset.mode!=='compare')return;
+  updateFromPointer(e);
+ });
+ frame.addEventListener('pointerup',()=>{dragging=false;});
+ frame.addEventListener('pointercancel',()=>{dragging=false;});
  study.querySelectorAll('.swatch').forEach(btn=>{
   const hex=btn.dataset.hex,em=btn.querySelector('em');
   btn.onclick=()=>{

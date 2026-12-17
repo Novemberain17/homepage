@@ -258,6 +258,24 @@ h1 small{font:500 18px sans-serif;letter-spacing:.1em;margin-left:18px;white-spa
 /* Architectural Photography & Kinetic Poster ("格栅与斜影") */
 .louvers-thumb{position:relative;width:100%;aspect-ratio:1;margin-bottom:10px;overflow:hidden;background:#d6dad8;isolation:isolate}
 .louvers-thumb img{width:100%;height:100%;margin:0;object-fit:cover;object-position:center 68%;display:block;transition:transform .7s cubic-bezier(.22,1,.36,1),filter .4s}
+.louvers-thumb.is-kifune img{object-position:center 72%}
+.louvers-thumb.is-kifune:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0b120e42 0%,transparent 28%,transparent 68%,#0b120e54 100%)}
+
+.kifune-frame{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#1e2620;isolation:isolate;user-select:none;touch-action:none}
+.kifune-study[data-mode="compare"] .kifune-frame{cursor:ew-resize}
+.kifune-frame img{position:absolute;inset:0;width:100%;height:100%;margin:0;aspect-ratio:auto;object-fit:cover;display:block;pointer-events:none;transition:filter .5s ease}
+.kifune-before{opacity:0;clip-path:inset(0 calc(100% - var(--split,48%)) 0 0);transition:opacity .35s ease}
+.kifune-study[data-mode="compare"] .kifune-before{opacity:1}
+.kifune-study[data-mode="rain"] .kifune-after{filter:contrast(1.06) saturate(1.08) hue-rotate(-4deg) brightness(.95)}
+.kifune-rain{position:absolute;inset:-40% -20%;pointer-events:none;opacity:0;transition:opacity .5s ease;background:repeating-linear-gradient(104deg,transparent 0 26px,rgba(230,242,240,.22) 26px 27px,transparent 27px 64px),repeating-linear-gradient(104deg,transparent 0 42px,rgba(230,242,240,.14) 42px 43px,transparent 43px 88px);animation:kifuneRain 1.15s linear infinite paused}
+.kifune-study[data-mode="rain"] .kifune-rain{opacity:1;animation-play-state:running}
+@keyframes kifuneRain{from{transform:translate3d(0,-36px,0)}to{transform:translate3d(-10px,36px,0)}}
+.kifune-divider{position:absolute;top:0;bottom:0;left:var(--split,48%);width:1.5px;background:#ffffffdd;box-shadow:0 0 10px #0008;pointer-events:none;opacity:0;transition:opacity .3s ease;z-index:3}
+.kifune-study[data-mode="compare"] .kifune-divider{opacity:1}
+.kifune-handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:var(--paper);color:var(--ink);border:1px solid var(--line-strong);display:grid;place-items:center;font:13px/1 sans-serif;box-shadow:0 4px 14px #0005}
+.kifune-badge{position:absolute;top:14px;padding:4px 9px;border-radius:999px;background:rgba(15,20,18,.72);color:#f4f5f2;font:11px/1 "PingFang SC",sans-serif;letter-spacing:.08em;white-space:nowrap}
+.kifune-badge.is-left{right:12px}
+.kifune-badge.is-right{left:12px}
 .entry:hover .louvers-thumb img{transform:scale(1.035)}
 .louvers-thumb-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to bottom,#0d141638 0%,transparent 28%,transparent 70%,#0d14164a 100%),repeating-linear-gradient(to right,transparent 0 11.8%,#ffffff20 11.8% 12.1%)}
 .louvers-thumb-head{position:absolute;top:14px;left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;color:#f4f5f2;font:11px/1 "Courier New",monospace;letter-spacing:.14em;text-shadow:0 1px 6px #0006}
