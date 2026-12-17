@@ -27,15 +27,16 @@ const BOOK = {
 
 const LAYOUT = {
   fov: 36,
-  camDist: 5.25,
+  camDist: 5.3,
   scale: 0.98,
-  gap: 2.38,
-  depthGap: 0.38,
-  leadY: 0.08,
-  rotX: -17,
-  rotY: 22,
-  inactiveScale: 0.78,
-  hoverTilt: 0.22,
+  gap: 2.48,
+  slopeY: 0.64,
+  depthGap: 0.72,
+  leadY: 0.04,
+  rotX: -10,
+  rotY: 12,
+  inactiveScale: 0.79,
+  hoverTilt: 0.2,
   flowLean: 0.055,
   flowLeanMax: 0.28,
   flowBank: 0.3,
@@ -68,14 +69,14 @@ function createStudioEnvironment(renderer: THREE.WebGLRenderer, isDim: boolean):
     envScene.add(mesh);
   };
 
-  // High-contrast studio lightboxes (bright white strips against dark studio walls = authentic glossy reflections)
-  addPanel(0xffffff, 16, 1.3, [0, 6.4, 2.2]);
-  addPanel(0xfff7e6, 7.5, 2.4, [5.5, 3.6, 4.2]);
-  addPanel(isDim ? 0x6ec5bc : 0xd6ebff, 6.5, 3.8, [-6.5, 1.5, 3.2]);
-  addPanel(isDim ? 0x4fb3bf : 0x6cb5ff, 13, 1.8, [0, 2.5, -6.2]);
-  addPanel(isDim ? 0x0f1919 : 0x8e9390, 18, 9, [0, -5.8, 1.2]);
-  // Deep negative-fill flags for crisp metallic & clearcoat contrast
-  addPanel(0x040707, 16, 4.4, [0, 0.2, 6.8]);
+  // Balanced studio environment: crisp metallic & rim reflections without blinding front glare
+  addPanel(isDim ? 0xcad8d6 : 0xe4e7e5, 14, 1.2, [0, 7.2, -1.5]);
+  addPanel(isDim ? 0xa9bab7 : 0xf2eee5, 7.5, 2.4, [6.2, 4.2, 2.0]);
+  addPanel(isDim ? 0x5ca49d : 0xc6dff5, 6.5, 3.8, [-6.8, 1.5, 2.4]);
+  addPanel(isDim ? 0x4fb3bf : 0x6cb5ff, 13, 1.8, [0, 2.8, -6.5]);
+  addPanel(isDim ? 0x0f1919 : 0x7e8380, 18, 9, [0, -5.8, 1.2]);
+  // Negative-fill flags for rich contrast on silver hub and iridescent back
+  addPanel(0x040707, 16, 4.8, [0, 0.2, 6.8]);
   addPanel(0x060a0a, 5, 10, [6.8, -1.2, 0.5]);
   addPanel(0x060a0a, 5, 10, [-6.8, -1.5, -1.2]);
 
@@ -501,16 +502,16 @@ export function mountShelf3D(
   camera.position.set(0, 0, LAYOUT.camDist);
   camera.lookAt(0, 0, 0);
 
-  // Studio lights (faithful to A24)
-  const ambient = new THREE.AmbientLight(0xffffff, dim ? 0.24 : 0.34);
-  const keyLight = new THREE.DirectionalLight(0xfff9ea, dim ? 0.85 : 0.95);
+  // Soft studio lighting without harsh specular glare across the front artwork
+  const ambient = new THREE.AmbientLight(0xffffff, dim ? 0.52 : 0.68);
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, dim ? 0.55 : 0.62);
   keyLight.position.set(3.5, 4.5, 6.5);
-  const fillLight = new THREE.DirectionalLight(0xdcebff, dim ? 0.32 : 0.42);
+  const fillLight = new THREE.DirectionalLight(0xe4f0ff, dim ? 0.28 : 0.34);
   fillLight.position.set(-5.5, -1.5, 4.5);
   const rimLight = new THREE.DirectionalLight(0x58a8ff, dim ? 1.05 : 0.9);
   rimLight.position.set(0, 3.2, -6);
-  const topStrip = new THREE.RectAreaLight(0xffffff, dim ? 2.8 : 3.4, 8.5, 0.36);
-  topStrip.position.set(0, 3.2, 3.0);
+  const topStrip = new THREE.RectAreaLight(0xffffff, dim ? 0.8 : 0.95, 7.5, 0.45);
+  topStrip.position.set(0, 4.8, -2.2);
   topStrip.lookAt(0, 0, 0);
   scene.add(ambient, keyLight, fillLight, rimLight, topStrip);
 
@@ -631,12 +632,12 @@ export function mountShelf3D(
     if (meta.kind === 'album') {
       frontMat = new THREE.MeshPhysicalMaterial({
         map: coverTex,
-        roughness: 0.34,
+        roughness: 0.58,
         roughnessMap: maps.frontRough,
-        metalness: 0.1,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.055,
-        envMapIntensity: 1.25,
+        metalness: 0.04,
+        clearcoat: 0.14,
+        clearcoatRoughness: 0.42,
+        envMapIntensity: 0.45,
       });
 
       const frontMesh = new THREE.Mesh(discGeos.front, frontMat);
@@ -769,8 +770,8 @@ export function mountShelf3D(
     camera.lookAt(0, isNarrow ? -0.05 : 0, 0);
     camera.updateProjectionMatrix();
 
-    row.rotation.x = degToRad(isNarrow ? -14 : LAYOUT.rotX);
-    row.rotation.y = degToRad(isNarrow ? 16 : LAYOUT.rotY);
+    row.rotation.x = degToRad(isNarrow ? -8 : LAYOUT.rotX);
+    row.rotation.y = degToRad(isNarrow ? 10 : LAYOUT.rotY);
     row.scale.setScalar(isNarrow ? 0.92 : LAYOUT.scale);
   }
 
@@ -828,12 +829,13 @@ export function mountShelf3D(
       const isLead = i === lead;
       const angle = d * 0.35;
 
+      const slopeY = isNarrow ? 0.28 : LAYOUT.slopeY;
       const x = d * gap;
-      const y = (isLead ? LAYOUT.leadY : 0) - dip * (isLead ? 0.7 : 1);
-      const z = -absD * depthGap - d * d * 0.06;
+      const y = d * slopeY + (isLead ? LAYOUT.leadY : 0) - dip * (isLead ? 0.7 : 1);
+      const z = -absD * depthGap - d * d * 0.05;
 
       let rotX = 0;
-      let rotY = -clamp(d * 0.16, -0.42, 0.42) + lean * (isLead ? 1 : 1.12);
+      let rotY = -clamp(d * 0.14, -0.38, 0.38) + lean * (isLead ? 1 : 1.12);
       const rotZ = -lean * LAYOUT.flowBank * (isLead ? 0.7 : 1);
 
       const scale = isLead ? 1.0 : Math.max(LAYOUT.inactiveScale, 1 - absD * (1 - LAYOUT.inactiveScale) * 0.6);
@@ -1125,11 +1127,11 @@ export function mountShelf3D(
     scene.environmentIntensity = dim ? 1.15 : 1.25;
     oldEnv.dispose();
 
-    ambient.intensity = dim ? 0.24 : 0.34;
-    keyLight.intensity = dim ? 0.85 : 0.95;
-    fillLight.intensity = dim ? 0.32 : 0.42;
+    ambient.intensity = dim ? 0.52 : 0.68;
+    keyLight.intensity = dim ? 0.55 : 0.62;
+    fillLight.intensity = dim ? 0.28 : 0.34;
     rimLight.intensity = dim ? 1.05 : 0.9;
-    topStrip.intensity = dim ? 2.8 : 3.4;
+    topStrip.intensity = dim ? 0.8 : 0.95;
     shadowMat.opacity = dim ? 0.55 : 0.42;
 
     const oldPage = sharedPageTex;
