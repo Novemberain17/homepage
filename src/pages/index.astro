@@ -146,7 +146,7 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
     <dl>
       <div><dt id="stage-by-label">Artist</dt><dd class="stage-mask"><span id="stage-note"></span></dd></div>
       <div id="stage-year-row"><dt>Year</dt><dd class="stage-mask"><span id="stage-year"></span></dd></div>
-      <div><dt id="stage-cat">Record</dt><dd class="stage-mask"><span id="stage-pos"></span></dd></div>
+      <div id="stage-cat-row" hidden><dt id="stage-cat">Book</dt><dd class="stage-mask"><span id="stage-pos"></span></dd></div>
     </dl>
     <button type="button" id="stage-flip" title="空格键翻面" aria-pressed="false">
       <svg viewBox="0 0 24 18" aria-hidden="true"><ellipse cx="12" cy="9" rx="4.8" ry="7.7"/><path d="M5 5.8C-3 8 1 12.5 12 12.5S27 8 19 5.8M2 5.5l3 .3-.6 3"/></svg>
@@ -527,6 +527,7 @@ if (booksView && canvas && assetNodes.length) {
   const closeIndex = () => document.dispatchEvent(new Event('archive:close-index'));
   const titleEl = document.getElementById('stage-title')!;
   const catEl = document.getElementById('stage-cat')!;
+  const catRow = document.getElementById('stage-cat-row')!;
   const byLabelEl = document.getElementById('stage-by-label')!;
   const noteEl = document.getElementById('stage-note')!;
   const posEl = document.getElementById('stage-pos')!;
@@ -600,6 +601,7 @@ if (booksView && canvas && assetNodes.length) {
       const isAlbum = item.kind === 'album';
       const [creator, year] = credits(item);
       titleEl.textContent = item.title;
+      catRow.hidden = isAlbum;
       catEl.textContent = isAlbum ? 'Record' : 'Book';
       byLabelEl.textContent = isAlbum ? 'Artist' : 'Author';
       noteEl.textContent = creator;

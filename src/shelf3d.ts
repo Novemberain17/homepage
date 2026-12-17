@@ -469,6 +469,7 @@ interface ShelfEntry {
   bookSpineMat?: THREE.MeshStandardMaterial;
   coverTex: THREE.CanvasTexture;
   hover: number;
+  spinX: number;
   spinY: number;
   targetSpinY: number;
   fresh: boolean;
@@ -749,6 +750,7 @@ export function mountShelf3D(
       bookSpineMat,
       coverTex,
       hover: 0,
+      spinX: 0,
       spinY: 0,
       targetSpinY: 0,
       fresh: true,
@@ -773,8 +775,14 @@ export function mountShelf3D(
   let wheelStartInt = 0;
   let wheelMoved = false;
 
-  // Drag state
+  // Drag state ('spin' when dragging active disc/book, 'scroll' when dragging stage)
   let dragging = false;
+  let dragMode: 'scroll' | 'spin' = 'scroll';
+  let spinDragEntry: ShelfEntry | null = null;
+  let spinStartX = 0;
+  let spinStartY = 0;
+  let spinLastY = 0;
+  let spinVelY = 0;
   let dragMoved = false;
   let dragStartX = 0;
   let dragStartY = 0;
@@ -824,7 +832,10 @@ export function mountShelf3D(
     if (!entry) return false;
     flippedId = next ? entry.meta.id : '';
     activeEntries.forEach((e) => {
-      e.targetSpinY = e.meta.id === flippedId ? Math.PI : 0;
+      const halfTurns = Math.round(e.spinY / Math.PI);
+      const wantOdd = e.meta.id === flippedId;
+      const isOdd = Math.abs(halfTurns % 2) === 1;
+      e.targetSpinY = (isOdd === wantOdd ? halfTurns : halfTurns + 1) * Math.PI;
     });
     callbacks.onFlipChange(Boolean(flippedId));
     wake();
@@ -894,9 +905,15 @@ export function mountShelf3D(
         g.scale.setScalar(s);
       }
 
-      // Smooth 3D flip rotation
-      const spinAlpha = snap || reducedMotion() ? 1 : Math.min(1, dt * 8.5);
-      entry.spinY += (entry.targetSpinY - entry.spinY) * spinAlpha;
+      // Smooth 3D flip rotation (follows mouse directly during spin-drag, snaps smoothly on release)
+      const spinningThis = dragging && dragMode === 'spin' && spinDragEntry === entry;
+      if (!spinningThis) {
+        const spinAlpha = snap || reducedMotion() ? 1 : Math.min(1, dt * 8.5);
+        entry.spinY += (entry.targetSpinY - entry.spinY) * spinAlpha;
+        entry.spinX += (0 - entry.spinX) * Math.min(1, dt * 7);
+        if (Math.abs(entry.spinX) < 0.0005) entry.spinX = 0;
+      }
+      entry.spin.rotation.x = entry.spinX;
       entry.spin.rotation.y = entry.spinY;
 
       g.visible = absD < 4;
@@ -909,6 +926,7 @@ export function mountShelf3D(
         Math.abs(rotX - g.rotation.x) +
         Math.abs(rotY - g.rotation.y) +
         Math.abs(scale - g.scale.x) +
+        Math.abs(entry.spinX) +
         Math.abs(entry.targetSpinY - entry.spinY) +
         Math.abs(isHov - entry.hover);
     }
@@ -1043,7 +1061,7 @@ export function mountShelf3D(
     }, 125);
   };
 
-  // Pointer drag, hover tilt & click
+  // Pointer drag (active disc/book -> 3D flip with mouse; page background -> slide shelf), hover tilt & click
   const onPointerDown = (e: PointerEvent) => {
     if (!isStageActive || e.button !== 0 || !e.isPrimary) return;
     resetWheel();
@@ -1056,6 +1074,20 @@ export function mountShelf3D(
     dragLastDistance = 0;
     dragLastT = performance.now();
     dragVel = 0;
+
+    const hit = pickAt(e.clientX, e.clientY);
+    const cur = activeIdx();
+    if (hit >= 0 && hit === cur && !compact) {
+      dragMode = 'spin';
+      spinDragEntry = activeEntries[hit];
+      spinStartX = spinDragEntry.spinX;
+      spinStartY = spinDragEntry.spinY;
+      spinLastY = spinDragEntry.spinY;
+      spinVelY = 0;
+    } else {
+      dragMode = 'scroll';
+      spinDragEntry = null;
+    }
   };
 
   const onPointerMove = (e: PointerEvent) => {
@@ -1069,6 +1101,29 @@ export function mountShelf3D(
     if (dragging) {
       const dx = e.clientX - dragStartX;
       const dy = e.clientY - dragStartY;
+
+      if (dragMode === 'spin' && spinDragEntry) {
+        if (!dragMoved && Math.hypot(dx, dy) > 5) {
+          dragMoved = true;
+          canvas.classList.add('is-dragging');
+        }
+        if (dragMoved) {
+          const now = performance.now();
+          const dt = Math.max(0.008, (now - dragLastT) / 1000);
+          const sens = Math.PI / Math.max(170, Math.min(260, rect.width * 0.2));
+          const nextY = spinStartY + dx * sens;
+          const nextX = clamp(spinStartX + dy * sens * 0.45, -0.68, 0.68);
+          spinVelY = (nextY - spinLastY) / dt;
+          spinLastY = nextY;
+          dragLastT = now;
+          spinDragEntry.spinY = nextY;
+          spinDragEntry.targetSpinY = nextY;
+          spinDragEntry.spinX = nextX;
+          wake();
+        }
+        return;
+      }
+
       if (!dragMoved) dragVertical = compact && Math.abs(dy) > Math.abs(dx);
       const distance = dragVertical ? dy : dx;
       if (!dragMoved && Math.abs(distance) > 6) {
@@ -1109,9 +1164,26 @@ export function mountShelf3D(
 
   const onPointerUp = (e: PointerEvent) => {
     if (!dragging || !e.isPrimary) return;
+    const modeWas = dragMode;
+    const entryWas = spinDragEntry;
     dragging = false;
+    dragMode = 'scroll';
+    spinDragEntry = null;
     canvas.classList.remove('is-dragging');
+
     if (dragMoved || e.type === 'pointercancel') {
+      if (modeWas === 'spin' && entryWas) {
+        const recent = performance.now() - dragLastT < 110;
+        const flick = recent ? clamp(spinVelY * 0.16, -1.6, 1.6) : 0;
+        const snappedHalfTurns = Math.round((entryWas.spinY + flick) / Math.PI);
+        entryWas.targetSpinY = snappedHalfTurns * Math.PI;
+        const nowFlipped = Math.abs(snappedHalfTurns % 2) === 1;
+        flippedId = nowFlipped ? entryWas.meta.id : '';
+        callbacks.onFlipChange(nowFlipped);
+        wake();
+        dragMoved = false;
+        return;
+      }
       const throwSteps = performance.now()-dragLastT > 90 ? 0 : clamp(-dragVel * .42, -.8, .8);
       targetPos = clampPos(Math.round(position + throwSteps));
       wake();
@@ -1164,9 +1236,10 @@ export function mountShelf3D(
       const show = filter === 'all' || entry.meta.kind === filter;
       entry.group.visible = show;
       entry.fresh = true;
+      entry.spinX = 0;
       entry.spinY = 0;
       entry.targetSpinY = 0;
-      entry.spin.rotation.y = 0;
+      entry.spin.rotation.set(0, 0, 0);
       if (show) activeEntries.push(entry);
     });
     let startIdx = 0;
