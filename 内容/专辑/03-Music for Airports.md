@@ -2,6 +2,11 @@
 id: entry-10
 note: Brian Eno · 1978
 cover: ./covers/album-music-for-airports.svg
+tracks:
+  - "1/1"
+  - "2/1"
+  - "1/2"
+  - "2/2"
 ---
 Brian Eno 在内页说明里写过，环境音乐应该「既值得被专注聆听，也允许被轻易忽略」。
 

@@ -9,7 +9,7 @@ const parsePrefix = (raw: string) => {
   return match ? { order: Number(match[1]), label: match[2].trim() } : { order: Number.POSITIVE_INFINITY, label: raw };
 };
 const cmpNum = (a: number, b: number) => (a === b ? 0 : a - b);
-const files = import.meta.glob<MarkdownInstance<Record<string, string>>>('../../内容/**/*.md', { eager: true });
+const files = import.meta.glob<MarkdownInstance<Record<string, any>>>('../../内容/**/*.md', { eager: true });
 const paths = new Map<string, string>();
 const extractExcerpt = (raw: string) => {
   const firstPara = raw
@@ -48,6 +48,7 @@ const items = Object.entries(files).map(([path, { frontmatter, Content, rawConte
     sortKey: relative,
     title: frontmatter.title || parsedFile.label,
     note: frontmatter.note || topic,
+    tracks: Array.isArray(frontmatter.tracks) ? frontmatter.tracks.map(String) : [],
     excerpt: extractExcerpt(typeof rawContent === 'function' ? rawContent() : ''),
     art: frontmatter.art, cover: frontmatter.cover, Content
   };
@@ -151,6 +152,13 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
       <svg viewBox="0 0 24 18" aria-hidden="true"><ellipse cx="12" cy="9" rx="4.8" ry="7.7"/><path d="M5 5.8C-3 8 1 12.5 12 12.5S27 8 19 5.8M2 5.5l3 .3-.6 3"/></svg>
       <span>翻看背面</span>
     </button>
+    <div class="stage-tracks-block" id="stage-tracks-block" hidden>
+      <div class="stage-tracks-head">
+        <span>Tracks</span>
+        <span id="stage-tracks-count"></span>
+      </div>
+      <div class="stage-mask"><ol class="stage-tracks" id="stage-tracks"></ol></div>
+    </div>
   </div>
 
   <a class="stage-reading" id="stage-open" href={shelfAll[0]?'#'+shelfAll[0].id:'#books'} title="阅读笔记">
@@ -169,6 +177,7 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
         data-title={item.title}
         data-note={item.note}
         data-excerpt={item.excerpt}
+        data-tracks={item.tracks.length ? JSON.stringify(item.tracks) : undefined}
       >
         {item.cover && <img src={item.cover} alt=""/>}
       </div>
@@ -282,7 +291,7 @@ q('.front').onclick=()=>turn(true);
 q('.back').onclick=e=>{if(!e.target.closest('a'))turn(false);};
 const menu=q('#stage-menu'), indexPanel=q('#stage-index'), indexToggle=q('#index-toggle');
 const indexListEl=q('#index-list'), indexLabel=q('#index-toggle span');
-let indexLeaveTimer, hoverOpened=false;
+let indexLeaveTimer, hoverOpened=false, blockIndexHover=false, blockIndexTimer;
 function setIndex(open){
  clearTimeout(indexLeaveTimer);
  hoverOpened=false;
@@ -297,17 +306,20 @@ function setIndex(open){
  }
 }
 document.addEventListener('archive:close-index',()=>setIndex(false));
-indexToggle.onpointermove=e=>{
- if(e.pointerType!=='mouse'||!indexPanel.hidden)return;
+indexToggle.onpointerenter=e=>{
+ if(e.pointerType!=='mouse'||!indexPanel.hidden||blockIndexHover)return;
  setIndex(true);
  hoverOpened=true;
 };
+indexToggle.onpointerleave=()=>{blockIndexHover=false;};
 indexToggle.onclick=e=>{
+ blockIndexHover=false;
  if(hoverOpened && e.detail){hoverOpened=false;return;}
  setIndex(indexPanel.hidden);
 };
 menu.onpointerenter=()=>clearTimeout(indexLeaveTimer);
 menu.onpointerleave=e=>{
+ blockIndexHover=false;
  if(e.pointerType==='mouse' && hoverOpened)
   indexLeaveTimer=setTimeout(()=>setIndex(false),140);
 };
@@ -323,7 +335,18 @@ function route(){
  document.body.classList.toggle('is-home',isHome);
  document.body.classList.toggle('is-reading',!isHome && page.id!=='books');
  setIndex(false);
- menu.classList.toggle('in-collection',(page.dataset.group||page.id)==='books');
+ const wasInCollection=menu.classList.contains('in-collection');
+ const inCollection=(page.dataset.group||page.id)==='books';
+ if(inCollection && !wasInCollection && menu.matches(':hover')){
+  blockIndexHover=true;
+  clearTimeout(blockIndexTimer);
+  blockIndexTimer=setTimeout(()=>{
+   if(!indexToggle.matches(':hover'))blockIndexHover=false;
+  },350);
+ }else if(!inCollection){
+  blockIndexHover=false;
+ }
+ menu.classList.toggle('in-collection',inCollection);
  document.querySelectorAll('.view').forEach(el=>el.hidden=page!==el);
  document.querySelectorAll('nav a').forEach(link=>link.hash==='#'+(page.dataset.group||page.id)?link.setAttribute('aria-current','page'):link.removeAttribute('aria-current'));
  document.title=isHome?'Eason — Personal Archive':(page.id==='books'?'Collection · Eason':page.querySelector('h1').innerText+' · Eason');
@@ -512,6 +535,9 @@ if (booksView && canvas && assetNodes.length) {
   const flipBtn = document.getElementById('stage-flip') as HTMLButtonElement;
   const yearEl = document.getElementById('stage-year')!;
   const yearRow = document.getElementById('stage-year-row')!;
+  const tracksBlock = document.getElementById('stage-tracks-block')!;
+  const tracksCountEl = document.getElementById('stage-tracks-count')!;
+  const tracksListEl = document.getElementById('stage-tracks')!;
   const captionEl = document.getElementById('stage-caption')!;
   const indexList = document.getElementById('index-list')!;
   const infoPanel = document.getElementById('stage-info')!;
@@ -520,12 +546,22 @@ if (booksView && canvas && assetNodes.length) {
   const gridView = document.getElementById('shelf-grid-view')!;
   const gridGroups = [...gridView.querySelectorAll<HTMLElement>('.shelf-group')];
   const pad2 = (n: number) => String(n).padStart(2, '0');
+  const parseTracks = (raw?: string): string[] => {
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.map(String) : [];
+    } catch {
+      return [];
+    }
+  };
   const items: ShelfItemMeta[] = assetNodes.map((node) => ({
     id: node.dataset.id || '',
     kind: node.dataset.kind === 'album' ? 'album' : 'book',
     title: node.dataset.title || '',
     note: node.dataset.note || '',
     excerpt: node.dataset.excerpt || '',
+    tracks: parseTracks(node.dataset.tracks),
     imgEl: node.querySelector('img'),
   }));
 
@@ -570,6 +606,23 @@ if (booksView && canvas && assetNodes.length) {
       yearRow.hidden = !year;
       yearEl.textContent = year || '';
       posEl.textContent = `${pad2(idx + 1)} / ${pad2(total)}`;
+      const hasTracks = isAlbum && item.tracks.length > 0;
+      tracksBlock.hidden = !hasTracks;
+      if (hasTracks) {
+        tracksCountEl.textContent = pad2(item.tracks.length);
+        tracksListEl.replaceChildren(...item.tracks.map((track, tIdx) => {
+          const li = document.createElement('li');
+          const num = document.createElement('em');
+          num.textContent = pad2(tIdx + 1);
+          const name = document.createElement('span');
+          name.textContent = track;
+          li.append(num, name);
+          return li;
+        }));
+        tracksListEl.scrollTop = 0;
+      } else {
+        tracksListEl.replaceChildren();
+      }
       openEl.href = '#' + item.id;
       openEl.setAttribute('aria-label', '阅读《' + item.title + '》笔记');
       captionEl.textContent = isAlbum ? 'Liner Notes' : 'Reading Notes';

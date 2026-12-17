@@ -156,6 +156,13 @@ h1 small{font:500 18px sans-serif;letter-spacing:.1em;margin-left:18px;white-spa
 #stage-flip svg{width:19px;fill:none;stroke:currentColor;stroke-width:1.35;transition:transform .45s}
 #stage-flip:hover svg,#stage-flip[aria-pressed=true] svg{transform:rotateY(180deg)}
 #stage-flip:hover span,.index-tools button:hover{text-decoration:underline;text-underline-offset:3px}
+.stage-tracks-block{border-top:1px solid var(--rule);padding-top:5px}
+.stage-tracks-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:5px;font:500 clamp(10px,.76vw,13px)/1.2 var(--roman);text-transform:uppercase;letter-spacing:.135em}
+#stage-tracks-count{font-variant-numeric:tabular-nums;opacity:.68}
+.stage-tracks{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:calc(100dvh - 280px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior:contain}
+.stage-tracks li{display:flex;align-items:baseline;gap:8px;font-size:clamp(11.5px,.82vw,13.5px);line-height:1.45;letter-spacing:-.015em;opacity:.86}
+.stage-tracks em{flex-shrink:0;font:400 10.5px/1 "Courier New",monospace;font-style:normal;opacity:.5;font-variant-numeric:tabular-nums}
+.stage-tracks span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .stage-menu,.index-veil{position:fixed;inset:0;z-index:3}
 .index-veil{background:#0004;animation:veilIn .22s ease both;touch-action:none}
 @keyframes veilIn{from{opacity:0}}
@@ -216,6 +223,8 @@ h1 small{font:500 18px sans-serif;letter-spacing:.1em;margin-left:18px;white-spa
   #stage-title{font-size:clamp(22px,5vw,34px)}
   .stage-info dl>div{padding-block:5px}
   #stage-flip{padding-block:8px}
+  .stage-tracks{display:flex;flex-wrap:wrap;gap:3px 12px;max-height:58px}
+  .stage-tracks li{font-size:11.5px;line-height:1.35}
   .stage-menu{top:auto;bottom:max(13px,env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;width:min(360px,96vw)}
   .stage-bar{height:47px;gap:clamp(12px,5vw,24px)}
   #stage-index{--edge:100%;padding:10px 12px}
@@ -234,6 +243,7 @@ h1 small{font:500 18px sans-serif;letter-spacing:.1em;margin-left:18px;white-spa
   #stage-title{font-size:21px}
   .stage-info dl>div{padding-block:2px}
   .stage-info dd{font-size:12px}
+  .stage-tracks-block{display:none}
   .stage-reading{display:none}
   .stage-menu{top:0;bottom:auto;flex-direction:column;background:transparent;width:min(360px,94vw)}
   .stage-bar{height:38px;gap:15px}

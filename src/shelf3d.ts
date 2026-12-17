@@ -7,6 +7,7 @@ export interface ShelfItemMeta {
   title: string;
   note: string;
   excerpt: string;
+  tracks: string[];
   imgEl: HTMLImageElement | null;
 }
 
