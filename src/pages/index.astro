@@ -231,6 +231,13 @@ return <section class:list={['view content', id==='books'&&'books-view']} id={id
     <span class="louvers-thumb-foot">KIFUNE IN RAIN</span>
   </div>
 )}
+{art==='monograph'&&(
+  <div class="louvers-thumb is-monograph" aria-hidden="true">
+    <img src={cover||'./works/monograph-composition.jpg'} alt=""/>
+    <span class="louvers-thumb-head"><em>VOL. 01—03</em><i></i></span>
+    <span class="louvers-thumb-foot">SWISS MONOGRAPH</span>
+  </div>
+)}
 {cover&&!art&&id==='work'&&<img class="work-cover" src={cover} alt={`${title} 封面`}/>}
 <div class="entry-head"><em class="num">{pad(idx+1)}</em><strong>{title}</strong></div><span>{note}</span></a>)}
 </div>
@@ -348,6 +355,59 @@ return <section class="view content" id={id} data-group={group} data-prev={prev?
         ['Taxi','#9cb4c4'],
         ['Moss','#2c3b28'],
         ['Asphalt','#3d4042']
+      ].map(([label,hex])=>(
+        <button type="button" class="swatch" data-hex={hex} title={`点击复制 ${hex}`}>
+          <i style={`background:${hex}`}></i>
+          <span>{label}</span>
+          <em>{hex}</em>
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+{art==='monograph'&&(
+  <div class="louvers-study monograph-study" id="monograph-study" data-vol="composition" data-grid="off">
+    <div class="louvers-mat">
+      <div class="louvers-poster-head">
+        <div class="louvers-ov-title">
+          <strong id="monograph-title">COMPOSITION STUDIES</strong>
+          <span id="monograph-sub">SWISS MONOGRAPH · VOL. 01</span>
+        </div>
+        <div class="louvers-ov-tag">
+          <i class="louvers-dot" id="monograph-dot" style="background:#f25e42"></i>
+          <span>N° 03</span>
+        </div>
+      </div>
+      <div class="monograph-frame" id="monograph-frame">
+        <img class="monograph-img" data-vol="composition" src="./works/monograph-composition.jpg" alt="Composition Studies — 朱红双色切块瑞士极简英文书籍封面"/>
+        <img class="monograph-img" data-vol="proportions" src="./works/monograph-proportions.jpg" alt="Proportions Index — 暖赭双色切块瑞士极简英文书籍封面"/>
+        <img class="monograph-img" data-vol="atmosphere" src="./works/monograph-atmosphere.jpg" alt="Atmosphere Notes — 灰绿双色切块瑞士极简英文书籍封面"/>
+        <div class="monograph-grid" aria-hidden="true">
+          <div class="mg-cols"><span></span><span></span><span></span><span></span></div>
+          <div class="mg-split"></div>
+          <div class="mg-spine"></div>
+        </div>
+      </div>
+      <div class="louvers-poster-foot">
+        <span id="monograph-imprint">EASON PRESS · VOL. 01</span>
+        <span id="monograph-readout">VERMILION EDITION · 18 / 82 SPLIT</span>
+      </div>
+    </div>
+    <div class="louvers-bar">
+      <div class="louvers-modes" role="group" aria-label="切换装帧版本">
+        <button type="button" data-monograph-vol="composition" aria-pressed="true">01 Composition</button>
+        <button type="button" data-monograph-vol="proportions" aria-pressed="false">02 Proportions</button>
+        <button type="button" data-monograph-vol="atmosphere" aria-pressed="false">03 Atmosphere</button>
+      </div>
+      <button type="button" class="monograph-grid-btn" id="monograph-grid-btn" aria-pressed="false">网格透视</button>
+    </div>
+    <div class="louvers-palette" aria-label="三册瑞士印刷色谱">
+      {[
+        ['Vermilion','#f25e42'],
+        ['Ochre','#e6b945'],
+        ['Celadon','#7fa088'],
+        ['Paper','#ececeb'],
+        ['Ink','#141414']
       ].map(([label,hex])=>(
         <button type="button" class="swatch" data-hex={hex} title={`点击复制 ${hex}`}>
           <i style={`background:${hex}`}></i>
@@ -721,6 +781,43 @@ themeBtn.onclick=toggleTheme;
  });
  frame.addEventListener('pointerup',()=>{dragging=false;});
  frame.addEventListener('pointercancel',()=>{dragging=false;});
+ study.querySelectorAll('.swatch').forEach(btn=>{
+  const hex=btn.dataset.hex,em=btn.querySelector('em');
+  btn.onclick=()=>{
+   navigator.clipboard?.writeText(hex).catch(()=>{});
+   em.textContent='COPIED';
+   setTimeout(()=>{em.textContent=hex;},950);
+  };
+ });
+})();
+(function initMonograph(){
+ const study=q('#monograph-study');
+ if(!study)return;
+ const titleEl=q('#monograph-title'),subEl=q('#monograph-sub'),dotEl=q('#monograph-dot'),imprintEl=q('#monograph-imprint'),readoutEl=q('#monograph-readout'),gridBtn=q('#monograph-grid-btn');
+ const volBtns=[...study.querySelectorAll('[data-monograph-vol]')];
+ const volumes={
+  composition:{title:'COMPOSITION STUDIES',sub:'SWISS MONOGRAPH · VOL. 01',dot:'#f25e42',imprint:'EASON PRESS · VOL. 01',readout:'VERMILION EDITION · 18 / 82 SPLIT'},
+  proportions:{title:'PROPORTIONS INDEX',sub:'SWISS MONOGRAPH · VOL. 02',dot:'#e6b945',imprint:'EASON ARCHIVE · VOL. 02',readout:'OCHRE EDITION · 18 / 82 SPLIT'},
+  atmosphere:{title:'ATMOSPHERE NOTES',sub:'SWISS MONOGRAPH · VOL. 03',dot:'#7fa088',imprint:'EASON STUDIO · VOL. 03',readout:'CELADON EDITION · 18 / 82 SPLIT'}
+ };
+ volBtns.forEach(btn=>{
+  btn.onclick=()=>{
+   const v=btn.dataset.monographVol,meta=volumes[v];
+   if(!meta)return;
+   study.dataset.vol=v;
+   volBtns.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+   titleEl.textContent=meta.title;
+   subEl.textContent=meta.sub;
+   dotEl.style.background=meta.dot;
+   imprintEl.textContent=meta.imprint;
+   readoutEl.textContent=meta.readout;
+  };
+ });
+ gridBtn.onclick=()=>{
+  const on=study.dataset.grid!=='on';
+  study.dataset.grid=on?'on':'off';
+  gridBtn.setAttribute('aria-pressed',String(on));
+ };
  study.querySelectorAll('.swatch').forEach(btn=>{
   const hex=btn.dataset.hex,em=btn.querySelector('em');
   btn.onclick=()=>{
